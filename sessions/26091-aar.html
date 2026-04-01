@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AAR — Morning Session 2026.04.01</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=Syne+Mono&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0C0C0B;
+    --surface: #141413;
+    --surface-2: #1A1A18;
+    --border: rgba(255,255,255,0.06);
+    --border-mid: rgba(255,255,255,0.1);
+    --white: #F0EDE8;
+    --mid: #6E6A64;
+    --dim: #3A3834;
+    --gold: #C9A84C;
+    --gold-dim: rgba(201,168,76,0.15);
+    --green: #4A8C6A;
+    --green-dim: rgba(74,140,106,0.12);
+    --blue: #4A7AB8;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+  }
+
+  .page {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 72px 48px 120px;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 56px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-mid);
+  }
+
+  .doc-type {
+    font-family: 'Syne Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1.15;
+  }
+
+  .header-meta {
+    font-family: 'Syne Mono', monospace;
+    font-size: 9px;
+    color: var(--mid);
+    letter-spacing: 0.1em;
+    text-align: right;
+    line-height: 2.2;
+  }
+
+  .session-line {
+    font-size: 15px;
+    color: var(--mid);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.6;
+    margin-top: 4px;
+  }
+
+  /* Stat row */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    margin-bottom: 56px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.08s forwards;
+  }
+
+  .stat {
+    background: var(--surface);
+    padding: 20px 18px;
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--gold);
+  }
+
+  .stat-num {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 5px;
+  }
+
+  .stat-label {
+    font-family: 'Syne Mono', monospace;
+    font-size: 8px;
+    color: var(--mid);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1.5;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .section:nth-child(3) { animation-delay: 0.12s; }
+  .section:nth-child(4) { animation-delay: 0.18s; }
+  .section:nth-child(5) { animation-delay: 0.24s; }
+  .section:nth-child(6) { animation-delay: 0.30s; }
+  .section:nth-child(7) { animation-delay: 0.36s; }
+
+  .section-label {
+    font-family: 'Syne Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 14px;
+  }
+
+  .section p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #B8B4AC;
+    font-weight: 400;
+  }
+
+  /* Deliverables list */
+  .deliverables {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px;
+    margin-top: 4px;
+  }
+
+  .deliverable {
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    align-items: center;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 14px 18px;
+    transition: background 0.15s;
+  }
+
+  .deliverable:hover { background: var(--surface-2); }
+
+  .del-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--green-dim);
+    border: 1px solid var(--green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .del-check::after {
+    content: '✓';
+    font-size: 10px;
+    color: var(--green);
+    font-family: 'Syne Mono', monospace;
+  }
+
+  .del-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--white);
+    line-height: 1.3;
+  }
+
+  .del-sub {
+    font-size: 11px;
+    color: var(--mid);
+    margin-top: 2px;
+    font-family: 'Syne Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  .del-id {
+    font-family: 'Syne Mono', monospace;
+    font-size: 9px;
+    color: var(--mid);
+    letter-spacing: 0.1em;
+    flex-shrink: 0;
+  }
+
+  /* Doctrine block */
+  .doctrine-block {
+    background: var(--gold-dim);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-left: 3px solid var(--gold);
+    padding: 24px 28px;
+    margin-top: 4px;
+  }
+
+  .doctrine-label {
+    font-family: 'Syne Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .doctrine-statement {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--white);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .doctrine-sub {
+    font-size: 13px;
+    color: #B8B4AC;
+    line-height: 1.7;
+  }
+
+  /* Insight list */
+  .insight-list {
+    list-style: none;
+    margin-top: 4px;
+  }
+
+  .insight-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    color: #B8B4AC;
+    line-height: 1.6;
+  }
+
+  .insight-item:last-child { border-bottom: none; }
+
+  .insight-num {
+    font-family: 'Syne Mono', monospace;
+    font-size: 9px;
+    color: var(--gold);
+    flex-shrink: 0;
+    margin-top: 3px;
+    letter-spacing: 0.1em;
+  }
+
+  /* Next actions */
+  .next-list {
+    list-style: none;
+    margin-top: 4px;
+  }
+
+  .next-item {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    color: #B8B4AC;
+    line-height: 1.5;
+    align-items: start;
+  }
+
+  .next-item:last-child { border-bottom: none; }
+
+  .next-tag {
+    font-family: 'Syne Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    text-transform: uppercase;
+    text-align: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .next-tag.immediate { background: rgba(196,61,61,0.15); color: #E06060; border: 1px solid rgba(196,61,61,0.25); }
+  .next-tag.sprint { background: rgba(74,122,184,0.15); color: #7AAAE0; border: 1px solid rgba(74,122,184,0.25); }
+  .next-tag.build { background: var(--green-dim); color: #7ACCA0; border: 1px solid rgba(74,140,106,0.25); }
+
+  /* HE Value block */
+  .value-block {
+    background: var(--surface);
+    border: 1px solid var(--border-mid);
+    padding: 24px 28px;
+    margin-top: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .value-main .value-num {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .value-main .value-label {
+    font-family: 'Syne Mono', monospace;
+    font-size: 9px;
+    color: var(--mid);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .value-breakdown {
+    font-family: 'Syne Mono', monospace;
+    font-size: 10px;
+    color: var(--mid);
+    letter-spacing: 0.05em;
+    line-height: 2.2;
+    text-align: right;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 64px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Syne Mono', monospace;
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 0.08em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .page { padding: 40px 20px 80px; }
+    .stat-row { grid-template-columns: 1fr 1fr; }
+    .header-top { flex-direction: column; gap: 16px; }
+    .header-meta { text-align: left; }
+    .value-block { flex-direction: column; align-items: flex-start; }
+    .value-breakdown { text-align: left; }
+    .next-item { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="doc-type">After Action Report</div>
+        <h1>Morning Session<br>2026.04.01</h1>
+        <p class="session-line">Articulable work framework → client system → Keystone STARS sprint</p>
+      </div>
+      <div class="header-meta">
+        V-00 / RAJAH<br>
+        RS-AAR-001<br>
+        RADIANT SYSTEMS<br>
+        CL7
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-row">
+    <div class="stat">
+      <div class="stat-num">5</div>
+      <div class="stat-label">Documents<br>produced</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">4</div>
+      <div class="stat-label">Client types<br>mapped</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">6</div>
+      <div class="stat-label">Journey stages<br>documented</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">50+</div>
+      <div class="stat-label">Services<br>inventoried</div>
+    </div>
+  </div>
+
+  <!-- Doctrine -->
+  <div class="section">
+    <div class="section-label">Session Doctrine</div>
+    <div class="doctrine-block">
+      <div class="doctrine-label">Established This Session</div>
+      <div class="doctrine-statement">Articulable work, not proof.<br>This is here. This is what it is. This is its value. It's available.</div>
+      <div class="doctrine-sub">Proof puts the burden on you to convince someone. Articulable work is declarative. The statement is complete whether or not the receiver accepts it. What they do with it is their responsibility — not yours.</div>
+    </div>
+  </div>
+
+  <!-- Deliverables -->
+  <div class="section">
+    <div class="section-label">Deliverables Produced</div>
+    <div class="deliverables">
+      <div class="deliverable">
+        <div class="del-check"></div>
+        <div>
+          <div class="del-name">Church Partnership Brief</div>
+          <div class="del-sub">Client-facing — Creative / Ops / Presence / Music / Events</div>
+        </div>
+        <div class="del-id">RS-CL-001</div>
+      </div>
+      <div class="deliverable">
+        <div class="del-check"></div>
+        <div>
+          <div class="del-name">Daycare Partnership Brief</div>
+          <div class="del-sub">Client-facing — All lanes + Keystone STARS compliance</div>
+        </div>
+        <div class="del-id">RS-CL-002</div>
+      </div>
+      <div class="deliverable">
+        <div class="del-check"></div>
+        <div>
+          <div class="del-name">Master Service Menu</div>
+          <div class="del-sub">Internal reference — 4 client types, 5 lanes, 50+ services</div>
+        </div>
+        <div class="del-id">RS-INTERNAL-001</div>
+      </div>
+      <div class="deliverable">
+        <div class="del-check"></div>
+        <div>
+          <div class="del-name">Keystone STARS Program Brief</div>
+          <div class="del-sub">Internal knowledge base — system, stakes, RS angle</div>
+        </div>
+        <div class="del-id">RS-KB-001</div>
+      </div>
+      <div class="deliverable">
+        <div class="del-check"></div>
+        <div>
+          <div class="del-name">Director User Journey — Map + Flow</div>
+          <div class="del-sub">Story map (6 stages) + experience flow (flyer + social entry)</div>
+        </div>
+        <div class="del-id">RS-UJ-001</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HE Value -->
+  <div class="section">
+    <div class="section-label">Session Value</div>
+    <div class="value-block">
+      <div class="value-main">
+        <div class="value-num">$4,000–$8,000</div>
+        <div class="value-label">Human-equivalent value — this session</div>
+      </div>
+      <div class="value-breakdown">
+        Church brief — $600–$1,200<br>
+        Daycare brief — $600–$1,200<br>
+        Master service menu — $800–$1,500<br>
+        Keystone STARS brief — $600–$1,200<br>
+        User journey (map + flow) — $1,500–$3,000
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Insights -->
+  <div class="section">
+    <div class="section-label">Key Insights</div>
+    <ul class="insight-list">
+      <li class="insight-item">
+        <span class="insight-num">01</span>
+        Catering and event planning are not separate client types — they're service extensions that already live inside church and daycare relationships. Not a new door. A deeper room.
+      </li>
+      <li class="insight-item">
+        <span class="insight-num">02</span>
+        Keystone STARS is a compliance product, not a communications service. That's a category shift — it's tied to a daycare's license, funding, and operating stability.
+      </li>
+      <li class="insight-item">
+        <span class="insight-num">03</span>
+        Music is a deliverable, not just a capability. The same Suno pipeline used internally is now a client-facing product across all four client types.
+      </li>
+      <li class="insight-item">
+        <span class="insight-num">04</span>
+        The director's problem is the same as yours: the quality is there, the documentation isn't. You're not selling to a stranger — you're selling to a mirror.
+      </li>
+      <li class="insight-item">
+        <span class="insight-num">05</span>
+        The win condition at Stage 6 is one sentence: "I didn't know anyone did this." That sentence is the whole product signal.
+      </li>
+    </ul>
+  </div>
+
+  <!-- Next Actions -->
+  <div class="section">
+    <div class="section-label">Next Actions</div>
+    <ul class="next-list">
+      <li class="next-item">
+        <span class="next-tag immediate">Immediate</span>
+        Other deliverables — complete before the Keystone STARS sprint resumes
+      </li>
+      <li class="next-item">
+        <span class="next-tag sprint">Sprint</span>
+        Keystone STARS client flyer — physical surface version of RS-CL-002 with QR code and compliance-specific headline
+      </li>
+      <li class="next-item">
+        <span class="next-tag sprint">Sprint</span>
+        Free leave-behind checklist — Keystone STARS self-assessment tool with RS branding for "not yet" director conversations
+      </li>
+      <li class="next-item">
+        <span class="next-tag sprint">Sprint</span>
+        Social post series — Keystone STARS content for the radiant-systems.io broadcast channel
+      </li>
+      <li class="next-item">
+        <span class="next-tag build">Build</span>
+        Update RS-CL-001 and RS-CL-002 from master service menu — add music lane and event layer to both client docs
+      </li>
+      <li class="next-item">
+        <span class="next-tag build">Build</span>
+        Barbershop / salon client brief — RS-CL-003
+      </li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    <span>© 2026 RADIANT SYSTEMS / CLEARLINE7</span>
+    <span>RS-AAR-001 — MORNING SESSION — 2026.04.01</span>
+  </div>
+
+</div>
+</body>
+</html>

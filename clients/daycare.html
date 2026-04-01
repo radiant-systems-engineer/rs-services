@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radiant Systems — Daycare Partnership</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=IBM+Plex+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sky: #2A5F8F;
+    --sky-light: #4A85B8;
+    --sky-pale: #EBF3FA;
+    --warm-white: #FAFAF7;
+    --soft-green: #4A7C59;
+    --amber: #D4860A;
+    --ink: #1C2B3A;
+    --mid: #4A6478;
+    --rule: rgba(42,95,143,0.15);
+    --rule-soft: rgba(42,95,143,0.08);
+  }
+
+  body {
+    background: var(--warm-white);
+    color: var(--ink);
+    font-family: 'Fraunces', Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .page {
+    position: relative;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 72px 48px 120px;
+  }
+
+  /* Accent bar */
+  .accent-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--sky) 0%, var(--soft-green) 50%, var(--amber) 100%);
+    z-index: 100;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 64px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards;
+  }
+
+  .brand {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    color: var(--sky);
+    text-transform: uppercase;
+  }
+
+  .doc-id {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--mid);
+    letter-spacing: 0.08em;
+    text-align: right;
+    line-height: 1.9;
+  }
+
+  /* Trust badge */
+  .trust-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--sky-pale);
+    border: 1px solid var(--rule);
+    padding: 8px 16px;
+    margin-bottom: 32px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--sky);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .trust-badge::before {
+    content: '●';
+    color: var(--soft-green);
+    font-size: 8px;
+  }
+
+  /* Hero */
+  .hero {
+    margin-bottom: 56px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.1s forwards;
+  }
+
+  .hero h1 {
+    font-size: clamp(38px, 5.5vw, 58px);
+    font-weight: 300;
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 20px;
+  }
+
+  .hero h1 strong {
+    font-weight: 500;
+    color: var(--sky);
+  }
+
+  .hero-sub {
+    font-size: 17px;
+    font-weight: 300;
+    color: var(--mid);
+    line-height: 1.75;
+    max-width: 500px;
+    font-style: italic;
+  }
+
+  /* Stat row */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin: 48px 0;
+    opacity: 0;
+    animation: fadeUp 0.7s ease 0.2s forwards;
+  }
+
+  .stat {
+    background: var(--sky-pale);
+    padding: 24px 20px;
+    border-top: 3px solid transparent;
+  }
+
+  .stat:nth-child(1) { border-color: var(--sky); }
+  .stat:nth-child(2) { border-color: var(--soft-green); }
+  .stat:nth-child(3) { border-color: var(--amber); }
+
+  .stat-number {
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--mid);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1.5;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 52px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards;
+  }
+
+  .section:nth-child(5) { animation-delay: 0.3s; }
+  .section:nth-child(6) { animation-delay: 0.38s; }
+  .section:nth-child(7) { animation-delay: 0.46s; }
+  .section:nth-child(8) { animation-delay: 0.54s; }
+
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--sky);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .section h2 {
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 14px;
+    line-height: 1.35;
+  }
+
+  .section p {
+    font-size: 16px;
+    line-height: 1.8;
+    color: #344A5C;
+    font-weight: 300;
+  }
+
+  /* Three lanes */
+  .lanes {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px;
+    margin-top: 20px;
+  }
+
+  .lane {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 0;
+    background: var(--sky-pale);
+    border: 1px solid var(--rule-soft);
+  }
+
+  .lane-tag {
+    background: var(--sky);
+    padding: 20px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lane:nth-child(2) .lane-tag { background: var(--soft-green); }
+  .lane:nth-child(3) .lane-tag { background: var(--amber); }
+
+  .lane-tag span {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: white;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+  }
+
+  .lane-content {
+    padding: 20px 24px;
+  }
+
+  .lane-content h3 {
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .lane-content p {
+    font-size: 13px;
+    color: var(--mid);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* Trust block */
+  .trust-block {
+    background: var(--ink);
+    color: var(--warm-white);
+    padding: 36px 40px;
+    margin: 44px 0;
+    position: relative;
+  }
+
+  .trust-block .tb-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--sky-light);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .trust-block p {
+    font-size: 20px;
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.65;
+    color: var(--warm-white);
+  }
+
+  /* Proof block */
+  .proof-block {
+    border: 1px solid var(--rule);
+    background: white;
+    margin-top: 20px;
+    overflow: hidden;
+  }
+
+  .proof-top {
+    background: var(--sky-pale);
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .proof-top-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--sky);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .proof-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--soft-green);
+    font-weight: 400;
+  }
+
+  .proof-body {
+    padding: 24px;
+  }
+
+  .proof-title {
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  .proof-desc {
+    font-size: 13px;
+    color: var(--mid);
+    line-height: 1.7;
+    font-style: italic;
+    margin-bottom: 16px;
+  }
+
+  .proof-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--sky);
+    border: 1px solid var(--rule);
+    padding: 3px 10px;
+    text-transform: uppercase;
+    background: var(--sky-pale);
+  }
+
+  /* Why list */
+  .why-list {
+    list-style: none;
+    margin-top: 20px;
+  }
+
+  .why-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule-soft);
+    font-size: 15px;
+    color: #344A5C;
+    line-height: 1.6;
+  }
+
+  .why-list li .icon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    background: var(--sky-pale);
+    border: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    margin-top: 1px;
+    color: var(--sky);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* CTA */
+  .cta-block {
+    margin-top: 64px;
+    padding: 40px;
+    border: 1px solid var(--rule);
+    background: var(--sky-pale);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 32px;
+  }
+
+  .cta-left h3 {
+    font-size: 24px;
+    font-weight: 300;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .cta-left p {
+    font-size: 14px;
+    color: var(--mid);
+    font-style: italic;
+  }
+
+  .cta-contact {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--sky);
+    text-align: right;
+    line-height: 2.2;
+    flex-shrink: 0;
+  }
+
+  .footer {
+    margin-top: 56px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule-soft);
+    display: flex;
+    justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--mid);
+    letter-spacing: 0.08em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .page { padding: 48px 24px 80px; }
+    .stat-row { grid-template-columns: 1fr 1fr; }
+    .lane { grid-template-columns: 80px 1fr; }
+    .cta-block { flex-direction: column; align-items: flex-start; }
+    .cta-contact { text-align: left; }
+    .header { flex-direction: column; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="accent-bar"></div>
+<div class="page">
+
+  <div class="header">
+    <div class="brand">Radiant Systems / CL7</div>
+    <div class="doc-id">
+      CLIENT TYPE — DAYCARE<br>
+      DOC — RS-CL-002<br>
+      DATE — 2026.04.01
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="trust-badge">Built for community providers</div>
+    <h1>Parents choose you<br>on <strong>trust.</strong><br>We help you earn it<br>before they arrive.</h1>
+    <p class="hero-sub">Creative, operational, and community support — built for childcare providers who are doing extraordinary work with limited administrative bandwidth.</p>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat">
+      <div class="stat-number">3</div>
+      <div class="stat-label">Value lanes —<br>creative, ops, presence</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">1</div>
+      <div class="stat-label">Session produces<br>days of content</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">$800+</div>
+      <div class="stat-label">Human-equivalent<br>value per session</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">The Reality</div>
+    <h2>You're running a program. Not a marketing department.</h2>
+    <p>Childcare providers carry enormous responsibility — and almost no time for documentation, outreach, or content. Yet the families you need to reach are making decisions based on exactly those things. A polished enrollment packet. A clear weekly update. A social post that shows what your environment actually feels like. That gap is where we work.</p>
+  </div>
+
+  <div class="trust-block">
+    <div class="tb-label">Core Value</div>
+    <p>Trust isn't built in one conversation. It's built in every communication a parent receives from you — before, during, and after enrollment.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-label">What We Do</div>
+    <h2>Three lanes. One consistent voice.</h2>
+    <div class="lanes">
+      <div class="lane">
+        <div class="lane-tag"><span>Creative</span></div>
+        <div class="lane-content">
+          <h3>Storytelling & Program Narrative</h3>
+          <p>Enrollment copy, curriculum descriptions, parent-facing storytelling, and communications that reflect your philosophy and care.</p>
+        </div>
+      </div>
+      <div class="lane">
+        <div class="lane-tag"><span>Operational</span></div>
+        <div class="lane-content">
+          <h3>Documentation & Templates</h3>
+          <p>Policy documents, daily reports, enrollment packets, and reusable communication templates that save staff hours every week.</p>
+        </div>
+      </div>
+      <div class="lane">
+        <div class="lane-tag"><span>Presence</span></div>
+        <div class="lane-content">
+          <h3>Community & Digital Visibility</h3>
+          <p>Social content, neighborhood outreach materials, and digital presence that shows prospective families what your program stands for.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">What It Looks Like</div>
+    <h2>Real output. Real value. One session.</h2>
+    <p>Here's an example of what a working session produces — translated to market rate so you understand what you're getting.</p>
+
+    <div class="proof-block">
+      <div class="proof-top">
+        <div class="proof-top-label">Example Output — Program Document</div>
+        <div class="proof-value">~$800–$1,200</div>
+      </div>
+      <div class="proof-body">
+        <div class="proof-title">Curriculum Philosophy & Parent Communication Suite — "Foundations of Discovery"</div>
+        <div class="proof-desc">
+          A complete program document set: curriculum philosophy statement, age-group developmental framework, weekly parent update template, enrollment FAQ, and a 7-point narrative arc describing the child's year-long journey. Ready for your website, your enrollment packet, and your first-day welcome folder.
+        </div>
+        <div class="proof-tags">
+          <span class="tag">Philosophy Doc</span>
+          <span class="tag">Dev Framework</span>
+          <span class="tag">Parent Templates</span>
+          <span class="tag">Enrollment Copy</span>
+          <span class="tag">Ready to Use</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Why It Matters</div>
+    <h2>Credibility, retention, and the feeling of a fully resourced program.</h2>
+    <ul class="why-list">
+      <li><span class="icon">01</span>Prospective families receive materials that communicate care and professionalism before they've ever visited</li>
+      <li><span class="icon">02</span>Enrolled families receive consistent, clear communication that reinforces their confidence in your program</li>
+      <li><span class="icon">03</span>Staff spend time with children, not on formatting updates and writing newsletters</li>
+      <li><span class="icon">04</span>Your program builds a documented record of what it does and stands for — useful for licensing, grants, and growth</li>
+      <li><span class="icon">05</span>Your community presence grows without requiring a dedicated social media manager</li>
+    </ul>
+  </div>
+
+  <div class="cta-block">
+    <div class="cta-left">
+      <h3>One conversation.<br>Let's see what fits.</h3>
+      <p>No commitment. We'll tell you exactly what we can do for your program.</p>
+    </div>
+    <div class="cta-contact">
+      RADIANT SYSTEMS / CL7<br>
+      PHILADELPHIA, PA<br>
+      radiant-systems.io
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>© 2026 RADIANT SYSTEMS / CLEARLINE7</span>
+    <span>RS-CL-002 — DAYCARE PARTNERSHIP BRIEF</span>
+  </div>
+
+</div>
+</body>
+</html>

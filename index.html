@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radiant Systems — Services</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,500;1,300&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0A0A09;
+    --surface: #111110;
+    --surface-2: #181817;
+    --border: rgba(255,255,255,0.06);
+    --border-mid: rgba(255,255,255,0.1);
+    --white: #F0EDE6;
+    --mid: #6E6A62;
+    --dim: #2E2C28;
+    --gold: #C9A84C;
+    --gold-dim: rgba(201,168,76,0.1);
+    --gold-border: rgba(201,168,76,0.22);
+    --green: #4A8C6A;
+    --green-dim: rgba(74,140,106,0.1);
+    --blue: #4A7AB8;
+    --blue-dim: rgba(74,122,184,0.1);
+    --red: #C44040;
+    --red-dim: rgba(196,64,64,0.1);
+    --purple: #8B6BBE;
+    --purple-dim: rgba(139,107,190,0.1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.012) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Gold glow top left */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px;
+    left: -200px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page { position: relative; z-index: 1; }
+
+  /* ── HEADER ── */
+  .site-header {
+    border-bottom: 1px solid var(--border);
+    padding: 0 48px;
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,9,0.95);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    opacity: 0;
+    animation: fadeIn 0.4s ease forwards;
+  }
+
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-icon {
+    width: 18px;
+    height: 18px;
+    background: var(--gold);
+    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.1em;
+    color: var(--white);
+  }
+
+  .brand-divider {
+    width: 1px;
+    height: 16px;
+    background: var(--border-mid);
+    margin: 0 2px;
+  }
+
+  .brand-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--mid);
+    text-transform: uppercase;
+  }
+
+  .header-meta {
+    font-family: 'Barlow Condensed', monospace;
+    font-size: 9px;
+    color: var(--mid);
+    letter-spacing: 0.12em;
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 72px 48px 56px;
+    max-width: 1100px;
+    margin: 0 auto;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.1s forwards;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 8vw, 96px);
+    letter-spacing: 0.04em;
+    color: var(--white);
+    line-height: 0.95;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 span { color: var(--gold); }
+
+  .hero-doctrine {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0.15em;
+    color: var(--mid);
+    border-left: 2px solid var(--gold);
+    padding-left: 16px;
+    margin-bottom: 32px;
+  }
+
+  .hero-doctrine span { color: var(--gold); }
+
+  /* Session stats */
+  .session-stats {
+    display: flex;
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+
+  .stat-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .stat-chip .chip-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .stat-chip .chip-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--mid);
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  /* ── MAIN CONTENT ── */
+  .content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 48px 120px;
+  }
+
+  /* Section header */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+    margin-top: 56px;
+  }
+
+  .section-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    color: var(--mid);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Card grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2px;
+  }
+
+  .doc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px 24px 20px;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: background 0.15s, border-color 0.15s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .doc-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .doc-card:hover { background: var(--surface-2); }
+  .doc-card:hover::before { opacity: 1; }
+
+  .doc-card.client::before { background: var(--gold); }
+  .doc-card.internal::before { background: var(--green); }
+  .doc-card.journey::before { background: var(--blue); }
+  .doc-card.session::before { background: var(--purple); }
+  .doc-card.mock::before { background: var(--red); }
+
+  .card-type {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: fit-content;
+  }
+
+  .card-type::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .doc-card.client .card-type { background: var(--gold-dim); color: var(--gold); border: 1px solid var(--gold-border); }
+  .doc-card.client .card-type::before { background: var(--gold); }
+
+  .doc-card.internal .card-type { background: var(--green-dim); color: var(--green); border: 1px solid rgba(74,140,106,0.25); }
+  .doc-card.internal .card-type::before { background: var(--green); }
+
+  .doc-card.journey .card-type { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(74,122,184,0.25); }
+  .doc-card.journey .card-type::before { background: var(--blue); }
+
+  .doc-card.session .card-type { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(139,107,190,0.25); }
+  .doc-card.session .card-type::before { background: var(--purple); }
+
+  .doc-card.mock .card-type { background: var(--red-dim); color: var(--red); border: 1px solid rgba(196,64,64,0.25); }
+  .doc-card.mock .card-type::before { background: var(--red); }
+
+  .card-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--mid);
+    line-height: 1.6;
+    font-weight: 300;
+    flex: 1;
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .card-id {
+    font-family: 'Barlow Condensed', monospace;
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+  }
+
+  .card-arrow {
+    font-size: 14px;
+    color: var(--mid);
+    transition: color 0.15s, transform 0.15s;
+  }
+
+  .doc-card:hover .card-arrow {
+    color: var(--gold);
+    transform: translateX(3px);
+  }
+
+  /* ── CHECKLIST ── */
+  .checklist-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-top: 16px;
+  }
+
+  .checklist-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+  }
+
+  .checklist-block h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .checklist-block.done h3 { color: var(--green); }
+  .checklist-block.todo h3 { color: var(--gold); }
+
+  .check-list { list-style: none; }
+
+  .check-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 300;
+  }
+
+  .check-item:last-child { border-bottom: none; }
+
+  .check-box {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow Condensed', monospace;
+    font-size: 10px;
+  }
+
+  .check-box.checked {
+    background: var(--green-dim);
+    border: 1px solid rgba(74,140,106,0.4);
+    color: var(--green);
+  }
+
+  .check-box.checked::after { content: '✓'; }
+
+  .check-box.open {
+    background: var(--gold-dim);
+    border: 1px solid var(--gold-border);
+    color: var(--gold);
+  }
+
+  .check-box.open::after { content: '·'; font-size: 14px; }
+
+  .check-item.done-item { color: #4A4840; }
+  .check-item.todo-item { color: #B8B4AC; }
+
+  /* ── VALUE BLOCK ── */
+  .value-row {
+    display: flex;
+    gap: 2px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .value-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 14px 20px;
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .value-chip-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    color: var(--mid);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .value-chip-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--gold);
+    letter-spacing: 0.03em;
+  }
+
+  .value-chip.total {
+    background: var(--gold-dim);
+    border-color: var(--gold-border);
+  }
+
+  .value-chip.total .value-chip-num {
+    font-size: 22px;
+  }
+
+  /* ── DOCTRINE FOOTER ── */
+  .doctrine-footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-top: 40px;
+  }
+
+  .doctrine-statement {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 0.15em;
+    color: var(--mid);
+  }
+
+  .doctrine-statement span { color: var(--gold); }
+
+  .footer-meta {
+    font-family: 'Barlow Condensed', monospace;
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+    text-align: right;
+    line-height: 2;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-block {
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .section-block:nth-child(2) { animation-delay: 0.15s; }
+  .section-block:nth-child(3) { animation-delay: 0.22s; }
+  .section-block:nth-child(4) { animation-delay: 0.29s; }
+  .section-block:nth-child(5) { animation-delay: 0.36s; }
+  .section-block:nth-child(6) { animation-delay: 0.43s; }
+
+  @media (max-width: 768px) {
+    .site-header { padding: 0 20px; }
+    .hero { padding: 48px 20px 40px; }
+    .content { padding: 0 20px 80px; }
+    .checklist-grid { grid-template-columns: 1fr; }
+    .doctrine-footer { flex-direction: column; align-items: flex-start; padding: 24px 20px; }
+    .footer-meta { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-brand">
+      <div class="brand-icon"></div>
+      <div class="brand-name">Radiant Systems</div>
+      <div class="brand-divider"></div>
+      <div class="brand-sub">Services</div>
+    </div>
+    <div class="header-meta">
+      026-091-1336<br>
+      2026-04-01
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-eyebrow">workbench / rdsys-io / services</div>
+    <h1>What We <span>Do.</span><br>What We've <span>Built.</span></h1>
+    <div class="hero-doctrine">
+      We're here. We stand. <span>Available.</span>
+    </div>
+    <div class="session-stats">
+      <div class="stat-chip">
+        <div class="chip-num">5</div>
+        <div class="chip-label">Client<br>Docs</div>
+      </div>
+      <div class="stat-chip">
+        <div class="chip-num">4</div>
+        <div class="chip-label">Client<br>Types</div>
+      </div>
+      <div class="stat-chip">
+        <div class="chip-num">50+</div>
+        <div class="chip-label">Services<br>Mapped</div>
+      </div>
+      <div class="stat-chip">
+        <div class="chip-num">$5–10K</div>
+        <div class="chip-label">Session<br>HE Value</div>
+      </div>
+      <div class="stat-chip">
+        <div class="chip-num">270+</div>
+        <div class="chip-label">Day<br>Streak</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- Client Briefs -->
+    <div class="section-block">
+      <div class="section-header">
+        <div class="section-label">Client Briefs — External</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="card-grid">
+        <a class="doc-card client" href="clients/church.html">
+          <div class="card-type">Client Brief</div>
+          <div class="card-title">Church Partnership Brief</div>
+          <div class="card-desc">Ministry reach, community cohesion, consistent voice. Creative, operational, presence, music, and event services for faith communities.</div>
+          <div class="card-footer">
+            <div class="card-id">RS-CL-001</div>
+            <div class="card-arrow">→</div>
+          </div>
+        </a>
+        <a class="doc-card client" href="clients/daycare.html">
+          <div class="card-type">Client Brief</div>
+          <div class="card-title">Daycare Partnership Brief</div>
+          <div class="card-desc">Credibility, retention, Keystone STARS compliance. Five service lanes including documentation support for star level advancement.</div>
+          <div class="card-footer">
+            <div class="card-id">RS-CL-002</div>
+            <div class="card-arrow">→</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Mock Environments -->
+    <div class="section-block">
+      <div class="section-header">
+        <div class="section-label">Mock Deliverable Packages — Sample Work</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="card-grid">
+        <a class="doc-card mock" href="clients/mock/daycare-learning-env.html">
+          <div class="card-type">Mock Package</div>
+          <div class="card-title">Daycare Learning Environment</div>
+          <div class="card-desc">Four-tab sample package — curriculum philosophy, Move With Me learning song, parent newsletter, and Keystone STARS checklist.</div>
+          <div class="card-footer">
+            <div class="card-id">RS-MOCK-001</div>
+            <div class="card-arrow">→</div>
+          </div>
+        </a>
+        <a class="doc-card mock" href="clients/mock/church-learning-env.html">
+          <div class="card-type">Mock Package</div>
+          <div class="card-title">Church Learning Environment</div>
+          <div class="card-desc">Four-tab sample package — Rooted & Unshakeable sermon series, "You Are Here" worship song, weekly bulletin, and youth lesson arc.</div>
+          <div class="card-footer">
+            <div class="card-id">RS-MOCK-002</div>
+            <div class="card-arrow">→</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Internal -->
+    <div class="section-block">
+      <div class="section-header">
+        <div class="section-label">Internal Reference — Operations</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="card-grid">
+        <a class="doc-card internal" href="internal/master-service-menu.html">
+          <div class="card-type">Internal</div>
+          <div class="card-title">Master Service Menu</div>
+          <div class="card-desc">4 client types, 5 service lanes, 50+ distinct services. The single source of truth for all RS offerings. All client docs derived from here.</div>
+          <div class="card-footer">
+            <div class="card-id">RS-INTERNAL-001</div>
+            <div class="card-arrow">→</div>
+          </div>
+        </a>
+        <a class="doc-card internal" href="internal/keystone-stars-brief.html">
+          <div class="card-type">Internal</div>
+          <div class="card-title">Keystone STARS Brief</div>
+          <div class="card-desc">Pennsylvania's childcare quality rating system — what it is, how it works, the four performance areas, financial stakes, and the RS service angle.</div>
+          <div class="card-footer">
+            <div class="card-id">RS-KB-001</div>
+            <div class="card-arrow">→</div>
+          </div>
+        </a>
+        <a class="doc-card internal" href="internal/articulation-card.html">
+          <div class="card-type">Internal</div>
+          <div class="card-title">Daily Articulation Card</div>
+          <div class="card-desc">9:16 phone-format daily work record. Fillable template — sessions, time, outputs, heat zones, HE value. One card per day. Stackable record.</div>
+          <div class="card-footer">
+            <div class="card-id">RS-AC-TEMPLATE</div>
+            <div class="card-arrow">→</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Journey -->
+    <div class="section-block">
+      <div class="section-header">
+        <div class="section-label">User Journey — Strategy</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="card-grid">
+        <a class="doc-card journey" href="journey/keystone-user-journey.html">
+          <div class="card-type">Journey Map</div>
+          <div class="card-title">Keystone STARS Director Journey</div>
+          <div class="card-desc">Six-stage story map + interactive director experience flow. Flyer and social entry points. What she thinks, what she does, what RS needs ready at each stage.</div>
+          <div class="card-footer">
+            <div class="card-id">RS-UJ-001</div>
+            <div class="card-arrow">→</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Session Record -->
+    <div class="section-block">
+      <div class="section-header">
+        <div class="section-label">Session Record — 026-091</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="card-grid">
+        <a class="doc-card session" href="sessions/26091-aar.html">
+          <div class="card-type">Session AAR</div>
+          <div class="card-title">Morning Session AAR</div>
+          <div class="card-desc">After action report — doctrine established, deliverables produced, key insights, HE value, and next actions. 2026-04-01.</div>
+          <div class="card-footer">
+            <div class="card-id">RS-AAR-001</div>
+            <div class="card-arrow">→</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Checklist -->
+    <div class="section-block">
+      <div class="section-header">
+        <div class="section-label">Session Status</div>
+        <div class="section-line"></div>
+      </div>
+      <div class="checklist-grid">
+        <div class="checklist-block done">
+          <h3>Completed — 026-091</h3>
+          <ul class="check-list">
+            <li class="check-item done-item"><div class="check-box checked"></div>Articulable work doctrine locked</li>
+            <li class="check-item done-item"><div class="check-box checked"></div>Church client brief (RS-CL-001)</li>
+            <li class="check-item done-item"><div class="check-box checked"></div>Daycare client brief (RS-CL-002)</li>
+            <li class="check-item done-item"><div class="check-box checked"></div>Master service menu</li>
+            <li class="check-item done-item"><div class="check-box checked"></div>Keystone STARS brief</li>
+            <li class="check-item done-item"><div class="check-box checked"></div>Director user journey — map + flow</li>
+            <li class="check-item done-item"><div class="check-box checked"></div>Daycare mock learning environment</li>
+            <li class="check-item done-item"><div class="check-box checked"></div>Church mock learning environment</li>
+            <li class="check-item done-item"><div class="check-box checked"></div>Articulation card template</li>
+            <li class="check-item done-item"><div class="check-box checked"></div>Three song briefs + rendered</li>
+            <li class="check-item done-item"><div class="check-box checked"></div>Services directory initialized</li>
+          </ul>
+        </div>
+        <div class="checklist-block todo">
+          <h3>Queued — Next</h3>
+          <ul class="check-list">
+            <li class="check-item todo-item"><div class="check-box open"></div>Retainer pricing frame doc</li>
+            <li class="check-item todo-item"><div class="check-box open"></div>Barbershop / salon brief (RS-CL-003)</li>
+            <li class="check-item todo-item"><div class="check-box open"></div>Keystone STARS client flyer</li>
+            <li class="check-item todo-item"><div class="check-box open"></div>Free leave-behind checklist</li>
+            <li class="check-item todo-item"><div class="check-box open"></div>Social post series</li>
+            <li class="check-item todo-item"><div class="check-box open"></div>NotebookLM — RS Services</li>
+            <li class="check-item todo-item"><div class="check-box open"></div>NotebookLM — Jack + G05</li>
+            <li class="check-item todo-item"><div class="check-box open"></div>Marketing page — RS Services</li>
+            <li class="check-item todo-item"><div class="check-box open"></div>Marketing page — Jack JATGS</li>
+            <li class="check-item todo-item"><div class="check-box open"></div>Marketing page — G05 Chaos</li>
+            <li class="check-item todo-item"><div class="check-box open"></div>Narrative walk</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Value row -->
+      <div class="value-row">
+        <div class="value-chip">
+          <div class="value-chip-label">Church Brief</div>
+          <div class="value-chip-num">$600–$1,200</div>
+        </div>
+        <div class="value-chip">
+          <div class="value-chip-label">Daycare Brief</div>
+          <div class="value-chip-num">$600–$1,200</div>
+        </div>
+        <div class="value-chip">
+          <div class="value-chip-label">Service Menu</div>
+          <div class="value-chip-num">$800–$1,500</div>
+        </div>
+        <div class="value-chip">
+          <div class="value-chip-label">KS Brief</div>
+          <div class="value-chip-num">$600–$1,200</div>
+        </div>
+        <div class="value-chip">
+          <div class="value-chip-label">User Journey</div>
+          <div class="value-chip-num">$1,500–$3,000</div>
+        </div>
+        <div class="value-chip">
+          <div class="value-chip-label">Mock Envs</div>
+          <div class="value-chip-num">$1,200–$2,400</div>
+        </div>
+        <div class="value-chip total">
+          <div class="value-chip-label">Session Total</div>
+          <div class="value-chip-num">$5,300–$10,500</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Doctrine Footer -->
+  <footer class="doctrine-footer">
+    <div class="doctrine-statement">
+      We're here. We stand. <span>Available.</span>
+    </div>
+    <div class="footer-meta">
+      © 2026 RADIANT SYSTEMS / CLEARLINE7<br>
+      PHILADELPHIA, PA · radiant-systems.io<br>
+      026-091-1336
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

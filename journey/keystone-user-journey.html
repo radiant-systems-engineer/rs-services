@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keystone STARS — Director User Journey</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F8F7F4;
+    --surface: #FFFFFF;
+    --surface-2: #F2F0EC;
+    --ink: #1C1C1A;
+    --mid: #6B6860;
+    --dim: #AEAAA4;
+    --rule: rgba(28,28,26,0.08);
+    --rule-mid: rgba(28,28,26,0.14);
+
+    --stage1: #5B8FD4;
+    --stage2: #7B6BC4;
+    --stage3: #4DAA82;
+    --stage4: #D4860A;
+    --stage5: #C44D6B;
+    --stage6: #2A7A5F;
+
+    --fail: rgba(196,61,61,0.08);
+    --fail-border: rgba(196,61,61,0.25);
+    --win: rgba(42,122,95,0.08);
+    --win-border: rgba(42,122,95,0.25);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'DM Sans', system-ui, sans-serif;
+  }
+
+  /* TAB SYSTEM */
+  .tab-bar {
+    background: var(--ink);
+    display: flex;
+    align-items: stretch;
+    padding: 0 40px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    gap: 2px;
+  }
+
+  .tab-brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--dim);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 16px 24px 16px 0;
+    margin-right: 16px;
+    border-right: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .tab {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 16px 20px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.4);
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    white-space: nowrap;
+  }
+
+  .tab:hover { color: rgba(255,255,255,0.7); }
+  .tab.active { color: white; border-bottom-color: white; }
+
+  /* PANELS */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ===================== MAP PANEL ===================== */
+  .map-page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 56px 40px 120px;
+  }
+
+  .map-header {
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .map-header .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--mid);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .map-header h1 {
+    font-size: 32px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .map-header p {
+    font-size: 15px;
+    color: var(--mid);
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  /* Persona strip */
+  .persona-strip {
+    background: var(--ink);
+    color: white;
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 2px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.1s forwards;
+  }
+
+  .persona-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .persona-name {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .persona-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,0.55);
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  .entry-tags {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .entry-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.5);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 3px 10px;
+    text-transform: uppercase;
+  }
+
+  /* Stage rows */
+  .stage-row {
+    display: grid;
+    grid-template-columns: 180px 1fr 200px;
+    gap: 2px;
+    margin-bottom: 2px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .stage-row:nth-child(3) { animation-delay: 0.12s; }
+  .stage-row:nth-child(4) { animation-delay: 0.18s; }
+  .stage-row:nth-child(5) { animation-delay: 0.24s; }
+  .stage-row:nth-child(6) { animation-delay: 0.30s; }
+  .stage-row:nth-child(7) { animation-delay: 0.36s; }
+  .stage-row:nth-child(8) { animation-delay: 0.42s; }
+
+  .stage-label-cell {
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-top: 3px solid transparent;
+  }
+
+  .stage-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: white;
+    opacity: 0.7;
+  }
+
+  .stage-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: white;
+    line-height: 1.2;
+  }
+
+  .stage-job {
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.4;
+    margin-top: 2px;
+  }
+
+  .stage-main {
+    background: var(--surface);
+    padding: 22px 24px;
+    border: 1px solid var(--rule);
+  }
+
+  .stage-main h3 {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  .story-list {
+    list-style: none;
+  }
+
+  .story-item {
+    font-size: 13px;
+    color: #3A3830;
+    line-height: 1.55;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-weight: 300;
+  }
+
+  .story-item:last-child { border-bottom: none; }
+
+  .story-item .role {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.08em;
+    padding: 2px 6px;
+    border-radius: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+    text-transform: uppercase;
+  }
+
+  .role.director { background: rgba(91,143,212,0.12); color: #3A6FAA; }
+  .role.rs { background: rgba(42,122,95,0.12); color: #2A7A5F; }
+  .role.system { background: rgba(212,134,10,0.12); color: #9A6008; }
+
+  .stage-aside {
+    padding: 22px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .aside-block {
+    padding: 12px 14px;
+    border: 1px solid var(--rule);
+    background: var(--surface-2);
+    flex: 1;
+  }
+
+  .aside-block.fail-block {
+    background: var(--fail);
+    border-color: var(--fail-border);
+  }
+
+  .aside-block.win-block {
+    background: var(--win);
+    border-color: var(--win-border);
+  }
+
+  .aside-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .aside-block.fail-block .aside-label { color: #C43D3D; }
+  .aside-block.win-block .aside-label { color: #2A7A5F; }
+  .aside-block .aside-label { color: var(--mid); }
+
+  .aside-text {
+    font-size: 12px;
+    color: #3A3830;
+    line-height: 1.5;
+    font-weight: 300;
+    font-style: italic;
+  }
+
+  /* Stage colors */
+  .s1 .stage-label-cell { background: var(--stage1); }
+  .s2 .stage-label-cell { background: var(--stage2); }
+  .s3 .stage-label-cell { background: var(--stage3); }
+  .s4 .stage-label-cell { background: var(--stage4); }
+  .s5 .stage-label-cell { background: var(--stage5); }
+  .s6 .stage-label-cell { background: var(--stage6); }
+
+  /* ===================== FLOW PANEL ===================== */
+  .flow-page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 56px 40px 120px;
+  }
+
+  .flow-header {
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .flow-header .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--mid);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .flow-header h1 {
+    font-size: 32px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .flow-header p {
+    font-size: 15px;
+    color: var(--mid);
+    font-style: italic;
+    font-weight: 300;
+  }
+
+  /* Entry selector */
+  .entry-selector {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.1s forwards;
+  }
+
+  .entry-btn {
+    flex: 1;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--rule-mid);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .entry-btn:hover { background: var(--surface-2); }
+
+  .entry-btn.active {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .entry-btn .eb-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .entry-btn .eb-name {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .entry-btn .eb-label { color: var(--dim); }
+  .entry-btn .eb-name { color: var(--ink); }
+  .entry-btn.active .eb-label { color: rgba(255,255,255,0.4); }
+  .entry-btn.active .eb-name { color: white; }
+
+  /* Flow steps */
+  .flow-steps { position: relative; }
+
+  .flow-step {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 0;
+    margin-bottom: 2px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .flow-step.visible { opacity: 1; animation: fadeUp 0.4s ease forwards; }
+
+  .step-connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .step-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 400;
+    color: white;
+    flex-shrink: 0;
+    margin-top: 18px;
+  }
+
+  .step-line {
+    width: 1px;
+    flex: 1;
+    background: var(--rule-mid);
+    margin: 4px 0;
+    min-height: 16px;
+  }
+
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 20px 24px;
+    margin: 10px 0 0 12px;
+  }
+
+  .step-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .step-stage-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    color: white;
+  }
+
+  .step-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .step-thought {
+    background: var(--surface-2);
+    border-left: 2px solid var(--rule-mid);
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 13px;
+    color: var(--mid);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  .step-action {
+    font-size: 13px;
+    color: #3A3830;
+    line-height: 1.6;
+    font-weight: 300;
+    margin-top: 8px;
+  }
+
+  .step-rs-response {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--win-border);
+    background: var(--win);
+    font-size: 12px;
+    color: #2A4A3A;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .step-rs-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    color: #2A7A5F;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .step-decision {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .decision-path {
+    flex: 1;
+    padding: 12px 14px;
+    border: 1px solid var(--rule);
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 300;
+  }
+
+  .decision-path.yes {
+    background: var(--win);
+    border-color: var(--win-border);
+    color: #1A3A2A;
+  }
+
+  .decision-path.not-yet {
+    background: var(--fail);
+    border-color: var(--fail-border);
+    color: #3A1A1A;
+  }
+
+  .decision-path-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    display: block;
+  }
+
+  .decision-path.yes .decision-path-label { color: #2A7A5F; }
+  .decision-path.not-yet .decision-path-label { color: #C43D3D; }
+
+  /* Flow content hidden by default */
+  .flow-entry-content { display: none; }
+  .flow-entry-content.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 720px) {
+    .tab-bar { padding: 0 16px; overflow-x: auto; }
+    .map-page, .flow-page { padding: 32px 16px 80px; }
+    .stage-row { grid-template-columns: 1fr; }
+    .stage-label-cell { padding: 16px; }
+    .entry-selector { flex-direction: column; }
+    .persona-strip { flex-wrap: wrap; }
+    .entry-tags { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="tab-bar">
+  <div class="tab-brand">RS / Keystone STARS</div>
+  <button class="tab active" onclick="showPanel('map', this)">Story Map</button>
+  <button class="tab" onclick="showPanel('flow', this)">Director Flow</button>
+</div>
+
+<!-- ========== MAP PANEL ========== -->
+<div class="panel active" id="panel-map">
+<div class="map-page">
+
+  <div class="map-header">
+    <div class="eyebrow">User Journey — Story Map</div>
+    <h1>Daycare Director — Keystone STARS Service</h1>
+    <p>Six stages from first encounter to first conversation. What needs to happen at each stage, where it fails, and what we need to have ready.</p>
+  </div>
+
+  <div class="persona-strip">
+    <div class="persona-label">Persona</div>
+    <div>
+      <div class="persona-name">The Director</div>
+      <div class="persona-desc">Running the program. In the room. No admin staff. Knows her quality is good — can't prove it on paper.</div>
+    </div>
+    <div class="entry-tags">
+      <div class="entry-tag">Flyer</div>
+      <div class="entry-tag">Social</div>
+      <div class="entry-tag">Direct (Phase 2)</div>
+    </div>
+  </div>
+
+  <!-- Stage 1 -->
+  <div class="stage-row s1">
+    <div class="stage-label-cell">
+      <span class="stage-num">Stage 01</span>
+      <span class="stage-name">Encounter</span>
+      <span class="stage-job">She sees it for the first time. Job: don't get thrown away.</span>
+    </div>
+    <div class="stage-main">
+      <h3>User Stories</h3>
+      <ul class="story-list">
+        <li class="story-item">
+          <span class="role director">Director</span>
+          As a director, I receive a flyer or see a post and I need to understand within 3 seconds whether this is relevant to my situation — or I move on.
+        </li>
+        <li class="story-item">
+          <span class="role director">Director</span>
+          As a director, I need the message to name my actual problem — not a generic "we help childcare providers" pitch — so I feel seen rather than marketed to.
+        </li>
+        <li class="story-item">
+          <span class="role rs">RS</span>
+          As Radiant Systems, I need the flyer / post to lead with the problem statement, not the solution — so the director self-selects before I explain anything.
+        </li>
+      </ul>
+    </div>
+    <div class="stage-aside">
+      <div class="aside-block fail-block">
+        <div class="aside-label">Fails When</div>
+        <div class="aside-text">Message leads with services or brand name instead of her problem. She doesn't see herself in it.</div>
+      </div>
+      <div class="aside-block win-block">
+        <div class="aside-label">Wins When</div>
+        <div class="aside-text">"The quality is already there. The documentation isn't." She pauses. That's her.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 2 -->
+  <div class="stage-row s2">
+    <div class="stage-label-cell">
+      <span class="stage-num">Stage 02</span>
+      <span class="stage-name">Recognition</span>
+      <span class="stage-job">She connects the problem to her reality. Job: make the pain specific.</span>
+    </div>
+    <div class="stage-main">
+      <h3>User Stories</h3>
+      <ul class="story-list">
+        <li class="story-item">
+          <span class="role director">Director</span>
+          As a director, I want to see my specific situation described — Keystone STARS, star levels, the documentation burden — so I know this isn't a generic service.
+        </li>
+        <li class="story-item">
+          <span class="role director">Director</span>
+          As a director, I want to understand what moving up a star level actually means for my program financially, so I can weigh whether this is worth my time.
+        </li>
+        <li class="story-item">
+          <span class="role rs">RS</span>
+          As Radiant Systems, I need the flyer or post to reference Keystone STARS by name and name the financial stakes — so she understands this is compliance-specific, not general marketing help.
+        </li>
+      </ul>
+    </div>
+    <div class="stage-aside">
+      <div class="aside-block fail-block">
+        <div class="aside-label">Fails When</div>
+        <div class="aside-text">Too vague. "We help with quality improvement" means nothing. She's heard that before.</div>
+      </div>
+      <div class="aside-block win-block">
+        <div class="aside-label">Wins When</div>
+        <div class="aside-text">She reads "STAR 2 opens CQI Award eligibility" and thinks — I've been STAR 1 for two years.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 3 -->
+  <div class="stage-row s3">
+    <div class="stage-label-cell">
+      <span class="stage-num">Stage 03</span>
+      <span class="stage-name">Curiosity</span>
+      <span class="stage-job">She wants to know more. Job: show her what it actually looks like.</span>
+    </div>
+    <div class="stage-main">
+      <h3>User Stories</h3>
+      <ul class="story-list">
+        <li class="story-item">
+          <span class="role director">Director</span>
+          As a director, I want to see a real example of what the documentation output looks like — not a description of services — so I can judge whether it matches the quality I need.
+        </li>
+        <li class="story-item">
+          <span class="role director">Director</span>
+          As a director, I want to understand what a session actually produces and how long it takes, so I can picture this fitting into my life.
+        </li>
+        <li class="story-item">
+          <span class="role rs">RS</span>
+          As Radiant Systems, I need a proof-of-work example ready — a real sample document or output — so the director can evaluate quality without a sales conversation.
+        </li>
+        <li class="story-item">
+          <span class="role system">System</span>
+          The client-facing daycare doc (RS-CL-002) with the proof block and HE value translation must be accessible from the flyer or post — one tap or scan away.
+        </li>
+      </ul>
+    </div>
+    <div class="stage-aside">
+      <div class="aside-block fail-block">
+        <div class="aside-label">Fails When</div>
+        <div class="aside-text">No sample. She can't evaluate quality from a description. She needs to see the thing.</div>
+      </div>
+      <div class="aside-block win-block">
+        <div class="aside-label">Wins When</div>
+        <div class="aside-text">She reads the sample curriculum philosophy doc and thinks — I could never write that. But I need it.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 4 -->
+  <div class="stage-row s4">
+    <div class="stage-label-cell">
+      <span class="stage-num">Stage 04</span>
+      <span class="stage-name">Trust Check</span>
+      <span class="stage-job">She asks: who is this? Are they real? Do they know this world?</span>
+    </div>
+    <div class="stage-main">
+      <h3>User Stories</h3>
+      <ul class="story-list">
+        <li class="story-item">
+          <span class="role director">Director</span>
+          As a director, I want to know who is behind this service and whether they actually understand Keystone STARS — not just childcare in general — so I don't waste time on someone who'll need me to explain everything.
+        </li>
+        <li class="story-item">
+          <span class="role director">Director</span>
+          As a director, I want to know this person is local — Philadelphia — so I know they understand my operating environment.
+        </li>
+        <li class="story-item">
+          <span class="role rs">RS</span>
+          As Radiant Systems, I need the materials to demonstrate Keystone STARS fluency — specific language, correct terminology, real knowledge of the four performance areas — so she doesn't have to vet me.
+        </li>
+        <li class="story-item">
+          <span class="role rs">RS</span>
+          As Radiant Systems, I need a simple, visible presence — radiant-systems.io — that confirms I'm a real operating entity, not a side hustle business card.
+        </li>
+      </ul>
+    </div>
+    <div class="stage-aside">
+      <div class="aside-block fail-block">
+        <div class="aside-label">Fails When</div>
+        <div class="aside-text">No web presence. Generic language. She can't tell if this is a real business or a flyer someone printed at the library.</div>
+      </div>
+      <div class="aside-block win-block">
+        <div class="aside-label">Wins When</div>
+        <div class="aside-text">She visits the site, reads the Keystone STARS content, and thinks — they actually know what they're talking about.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 5 -->
+  <div class="stage-row s5">
+    <div class="stage-label-cell">
+      <span class="stage-num">Stage 05</span>
+      <span class="stage-name">Low-Stakes Action</span>
+      <span class="stage-job">She's willing to take one small step. Job: make it zero friction.</span>
+    </div>
+    <div class="stage-main">
+      <h3>User Stories</h3>
+      <ul class="story-list">
+        <li class="story-item">
+          <span class="role director">Director</span>
+          As a director, I want to take one action that costs me nothing — a text, a scan, a link — so I can signal interest without committing to anything.
+        </li>
+        <li class="story-item">
+          <span class="role director">Director</span>
+          As a director, I want to know exactly what happens next when I reach out — one conversation, no obligation — so I'm not anxious about what I'm agreeing to.
+        </li>
+        <li class="story-item">
+          <span class="role rs">RS</span>
+          As Radiant Systems, I need a single, clear call to action on every touchpoint — one conversation, no commitment — with a response mechanism that works on mobile.
+        </li>
+        <li class="story-item">
+          <span class="role system">System</span>
+          QR code on flyer links directly to the daycare client doc. Social post links to the same. Contact path is text or link — not a form.
+        </li>
+      </ul>
+    </div>
+    <div class="stage-aside">
+      <div class="aside-block fail-block">
+        <div class="aside-label">Fails When</div>
+        <div class="aside-text">CTA asks too much. "Schedule a consultation" feels like a commitment. She closes the tab.</div>
+      </div>
+      <div class="aside-block win-block">
+        <div class="aside-label">Wins When</div>
+        <div class="aside-text">"One conversation. We'll tell you exactly what we can do." She texts the number.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 6 -->
+  <div class="stage-row s6">
+    <div class="stage-label-cell">
+      <span class="stage-num">Stage 06</span>
+      <span class="stage-name">Decision</span>
+      <span class="stage-job">She decides yes or not yet. Job: either outcome is handled with grace.</span>
+    </div>
+    <div class="stage-main">
+      <h3>User Stories</h3>
+      <ul class="story-list">
+        <li class="story-item">
+          <span class="role director">Director</span>
+          As a director, I want the conversation to confirm the value I already sensed — not introduce new complexity — so I feel confident in moving forward.
+        </li>
+        <li class="story-item">
+          <span class="role director">Director</span>
+          As a director, if I'm not ready yet, I want to leave the conversation with something useful — information, a resource, a reason to come back — so the door stays open.
+        </li>
+        <li class="story-item">
+          <span class="role rs">RS</span>
+          As Radiant Systems, I need the first conversation to be a needs assessment — what star level are you, what's the blocker, what would moving up mean for your program — not a pitch.
+        </li>
+        <li class="story-item">
+          <span class="role rs">RS</span>
+          As Radiant Systems, I need a leave-behind for "not yet" — a free resource, a checklist, something with the RS name on it — so she keeps us in her world.
+        </li>
+      </ul>
+    </div>
+    <div class="stage-aside">
+      <div class="aside-block fail-block">
+        <div class="aside-label">Fails When</div>
+        <div class="aside-text">Conversation feels like a close. She gets defensive. Even a "yes" feels pressured.</div>
+      </div>
+      <div class="aside-block win-block">
+        <div class="aside-label">Wins When</div>
+        <div class="aside-text">She says "I didn't know anyone did this." That's the signal. That's the relationship starting.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ========== FLOW PANEL ========== -->
+<div class="panel" id="panel-flow">
+<div class="flow-page">
+
+  <div class="flow-header">
+    <div class="eyebrow">User Journey — Director Experience Flow</div>
+    <h1>What she actually experiences</h1>
+    <p>The journey from her perspective — thoughts, actions, and what RS needs to have ready at each moment.</p>
+  </div>
+
+  <div class="entry-selector">
+    <button class="entry-btn active" onclick="showEntry('flyer', this)">
+      <div class="eb-label">Entry Point A</div>
+      <div class="eb-name">Flyer / Physical Material</div>
+    </button>
+    <button class="entry-btn" onclick="showEntry('social', this)">
+      <div class="eb-label">Entry Point B</div>
+      <div class="eb-name">Social Media</div>
+    </button>
+  </div>
+
+  <!-- FLYER FLOW -->
+  <div class="flow-entry-content active" id="entry-flyer">
+    <div class="flow-steps">
+
+      <div class="flow-step visible">
+        <div class="step-connector">
+          <div class="step-dot" style="background:var(--stage1)">1</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-card">
+          <div class="step-meta">
+            <div class="step-stage-tag" style="background:var(--stage1)">Encounter</div>
+            <div class="step-title">She picks up the flyer</div>
+          </div>
+          <div class="step-thought">"Another flyer. Probably a staffing agency or a cleaning service."</div>
+          <div class="step-action">She's about to put it down. Then she reads the headline. It says something about Keystone STARS and not having time to do the documentation. She pauses.</div>
+          <div class="step-rs-response">
+            <div class="step-rs-label">RS Must Have Ready</div>
+            Flyer leads with: <em>"Your program deserves a higher star rating. The documentation is what's in the way."</em> Keystone STARS named in first line. One visual. No clutter.
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step visible" style="animation-delay:0.08s">
+        <div class="step-connector">
+          <div class="step-dot" style="background:var(--stage2)">2</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-card">
+          <div class="step-meta">
+            <div class="step-stage-tag" style="background:var(--stage2)">Recognition</div>
+            <div class="step-title">She reads the stakes</div>
+          </div>
+          <div class="step-thought">"STAR 2 gets me into the CQI Award. I've been sitting at STAR 1 for two years because I don't have time to pull the binder together."</div>
+          <div class="step-action">She reads the flyer more carefully. The financial stakes are there — higher reimbursement, grant eligibility. She knows these numbers. She's just never had a path to them that didn't require her to do it herself.</div>
+          <div class="step-rs-response">
+            <div class="step-rs-label">RS Must Have Ready</div>
+            Flyer lists concrete stakes: CQI Award, higher Child Care Works reimbursement, parent trust signal. Specific. Not vague "quality improvement" language.
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step visible" style="animation-delay:0.16s">
+        <div class="step-connector">
+          <div class="step-dot" style="background:var(--stage3)">3</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-card">
+          <div class="step-meta">
+            <div class="step-stage-tag" style="background:var(--stage3)">Curiosity</div>
+            <div class="step-title">She scans the QR code</div>
+          </div>
+          <div class="step-thought">"Let me see what this actually is before I throw it away or keep it."</div>
+          <div class="step-action">She scans the code on her phone. She's in the room with kids. She's doing this in 90 seconds or not at all. The page that loads needs to answer one question immediately: is this real and does it look like what I need?</div>
+          <div class="step-rs-response">
+            <div class="step-rs-label">RS Must Have Ready</div>
+            QR links to RS-CL-002 (daycare client doc) — mobile optimized, loads fast. Sample output block visible above the fold. HE value number visible. One clear CTA at the bottom.
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step visible" style="animation-delay:0.24s">
+        <div class="step-connector">
+          <div class="step-dot" style="background:var(--stage4)">4</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-card">
+          <div class="step-meta">
+            <div class="step-stage-tag" style="background:var(--stage4)">Trust Check</div>
+            <div class="step-title">She checks if it's real</div>
+          </div>
+          <div class="step-thought">"Philadelphia. Okay. They know what Keystone STARS is. They're naming the four performance areas correctly. This isn't someone who just printed a flyer."</div>
+          <div class="step-action">She scrolls the page. She's looking for signals: local, specific, knowledgeable. She checks the site — radiant-systems.io. It's there. It's real. The language is right.</div>
+          <div class="step-rs-response">
+            <div class="step-rs-label">RS Must Have Ready</div>
+            radiant-systems.io live and functional. Philadelphia visible. Keystone STARS fluency demonstrated — correct terminology, four performance areas named, star level language accurate.
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step visible" style="animation-delay:0.32s">
+        <div class="step-connector">
+          <div class="step-dot" style="background:var(--stage5)">5</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-card">
+          <div class="step-meta">
+            <div class="step-stage-tag" style="background:var(--stage5)">Low-Stakes Action</div>
+            <div class="step-title">She texts the number</div>
+          </div>
+          <div class="step-thought">"One conversation. No commitment. I can do that. I'll text and see what they say."</div>
+          <div class="step-action">She taps the contact link. It opens a text. She sends a short message — "saw your flyer, interested in the Keystone STARS help." She puts her phone in her pocket and goes back to the room.</div>
+          <div class="step-rs-response">
+            <div class="step-rs-label">RS Must Have Ready</div>
+            Response within 2 hours. Short, warm, specific — "Thanks for reaching out. I'd love to hear where your program is with your star rating and what would help most. When's a good time for a quick call?" No pitch. No deck. Just a question.
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step visible" style="animation-delay:0.40s">
+        <div class="step-connector">
+          <div class="step-dot" style="background:var(--stage6)">6</div>
+        </div>
+        <div class="step-card">
+          <div class="step-meta">
+            <div class="step-stage-tag" style="background:var(--stage6)">Decision</div>
+            <div class="step-title">The conversation</div>
+          </div>
+          <div class="step-thought">"I didn't know anyone did this. I've been trying to find time for six months."</div>
+          <div class="step-action">The call is 15 minutes. You ask what star level she's at, what's blocking the advancement, and what moving up would mean for her program. She talks. You listen. You describe exactly what you'd produce for her specific situation.</div>
+          <div class="step-decision">
+            <div class="decision-path yes">
+              <span class="decision-path-label">Yes →</span>
+              She's in. Next step is a working session — you produce the first document. She sees the output. The relationship starts from demonstrated value, not a promise.
+            </div>
+            <div class="decision-path not-yet">
+              <span class="decision-path-label">Not Yet →</span>
+              Leave her with the free Keystone STARS checklist — a one-page self-assessment tool with RS branding. She keeps it. She comes back when she's ready.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SOCIAL FLOW -->
+  <div class="flow-entry-content" id="entry-social">
+    <div class="flow-steps">
+
+      <div class="flow-step visible">
+        <div class="step-connector">
+          <div class="step-dot" style="background:var(--stage1)">1</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-card">
+          <div class="step-meta">
+            <div class="step-stage-tag" style="background:var(--stage1)">Encounter</div>
+            <div class="step-title">She stops scrolling</div>
+          </div>
+          <div class="step-thought">"Wait — Keystone STARS documentation support? Someone does that?"</div>
+          <div class="step-action">She's scrolling during nap time or after hours. A post stops her. It's not an ad. It reads like someone who actually knows the system — specific language, real frustration named.</div>
+          <div class="step-rs-response">
+            <div class="step-rs-label">RS Must Have Ready</div>
+            Post format: short, specific, problem-first. "Most STAR 1 programs aren't there because their quality is low. They're there because the documentation took a backseat to running the actual program. That's fixable." Link in bio or direct link to RS-CL-002.
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step visible" style="animation-delay:0.08s">
+        <div class="step-connector">
+          <div class="step-dot" style="background:var(--stage2)">2</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-card">
+          <div class="step-meta">
+            <div class="step-stage-tag" style="background:var(--stage2)">Recognition</div>
+            <div class="step-title">She reads the comments or caption</div>
+          </div>
+          <div class="step-thought">"The CQI Award. I forgot about that. I was going to look into it last fall."</div>
+          <div class="step-action">She reads further. The post or caption mentions specific benefits — CQI Award eligibility, reimbursement rates, parent visibility. These are real numbers she recognizes from ELRC communications she's received but never had time to act on.</div>
+          <div class="step-rs-response">
+            <div class="step-rs-label">RS Must Have Ready</div>
+            Caption names the financial stakes specifically. Comments answered promptly — if someone asks "what does this include?" the response is clear and non-salesy. Demonstrates expertise in the replies.
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step visible" style="animation-delay:0.16s">
+        <div class="step-connector">
+          <div class="step-dot" style="background:var(--stage3)">3</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-card">
+          <div class="step-meta">
+            <div class="step-stage-tag" style="background:var(--stage3)">Curiosity</div>
+            <div class="step-title">She taps the link</div>
+          </div>
+          <div class="step-thought">"Let me see what they actually produce. If it looks legit I might reach out."</div>
+          <div class="step-action">She taps the link in bio or the post link. Same destination as the flyer QR — the daycare client doc. She's evaluating in 60 seconds. Sample output, value number, and CTA need to be immediately visible.</div>
+          <div class="step-rs-response">
+            <div class="step-rs-label">RS Must Have Ready</div>
+            Same RS-CL-002 landing. Mobile-first. Sample document block above fold. The proof of work is the persuasion — not copy.
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step visible" style="animation-delay:0.24s">
+        <div class="step-connector">
+          <div class="step-dot" style="background:var(--stage4)">4</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-card">
+          <div class="step-meta">
+            <div class="step-stage-tag" style="background:var(--stage4)">Trust Check</div>
+            <div class="step-title">She checks the profile</div>
+          </div>
+          <div class="step-thought">"Philadelphia. Recent posts. They know the system. This isn't a bot account."</div>
+          <div class="step-action">She goes back to the profile. She's checking: How long have they been posting? Is the content consistent? Do they actually know what they're talking about or is it AI fluff? Local or not?</div>
+          <div class="step-rs-response">
+            <div class="step-rs-label">RS Must Have Ready</div>
+            Consistent posting presence. Content demonstrates Keystone STARS knowledge specifically — not generic childcare content. Philadelphia visible in bio. radiant-systems.io in bio. Account feels like a real operating entity.
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step visible" style="animation-delay:0.32s">
+        <div class="step-connector">
+          <div class="step-dot" style="background:var(--stage5)">5</div>
+          <div class="step-line"></div>
+        </div>
+        <div class="step-card">
+          <div class="step-meta">
+            <div class="step-stage-tag" style="background:var(--stage5)">Low-Stakes Action</div>
+            <div class="step-title">She DMs or follows</div>
+          </div>
+          <div class="step-thought">"I'll follow and send a message. No commitment, just information."</div>
+          <div class="step-action">She sends a DM or taps the link to text. Same low-friction entry as the flyer path. The message she sends is short — she's testing whether you respond like a real person or an autoresponder.</div>
+          <div class="step-rs-response">
+            <div class="step-rs-label">RS Must Have Ready</div>
+            Real response. Personal. Asks about her specific situation — not a canned reply. Fast response time matters here more than on flyer path — social creates urgency expectations.
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-step visible" style="animation-delay:0.40s">
+        <div class="step-connector">
+          <div class="step-dot" style="background:var(--stage6)">6</div>
+        </div>
+        <div class="step-card">
+          <div class="step-meta">
+            <div class="step-stage-tag" style="background:var(--stage6)">Decision</div>
+            <div class="step-title">The conversation</div>
+          </div>
+          <div class="step-thought">"I didn't know anyone did this. I've been trying to find time for six months."</div>
+          <div class="step-action">Same conversation as the flyer path. Same questions. Same listening. Same outcome structure.</div>
+          <div class="step-decision">
+            <div class="decision-path yes">
+              <span class="decision-path-label">Yes →</span>
+              First session. First document produced. Relationship starts from demonstrated value.
+            </div>
+            <div class="decision-path not-yet">
+              <span class="decision-path-label">Not Yet →</span>
+              Free Keystone STARS checklist. RS name stays in her world. She comes back when she's ready — or refers someone who is.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+  function showPanel(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function showEntry(id, btn) {
+    document.querySelectorAll('.flow-entry-content').forEach(e => e.classList.remove('active'));
+    document.querySelectorAll('.entry-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('entry-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>

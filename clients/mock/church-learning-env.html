@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AME Church — Sample Learning Environment Package</title>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Teko:wght@400;500;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ame-red: #8B1A1A;
+    --ame-red-light: #F5E8E8;
+    --ame-gold: #C9A84C;
+    --ame-gold-light: #FDF4DC;
+    --ame-navy: #1A2A4A;
+    --ame-navy-light: #E8EDF5;
+    --bg: #FAFAF7;
+    --surface: #FFFFFF;
+    --ink: #1A1614;
+    --mid: #6A6258;
+    --dim: #AEA898;
+    --rule: rgba(26,22,20,0.08);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Crimson Pro', Georgia, serif;
+  }
+
+  .tab-bar {
+    background: var(--ame-navy);
+    display: flex;
+    align-items: stretch;
+    padding: 0 32px;
+    gap: 2px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .tab-brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 14px 20px 14px 0;
+    margin-right: 12px;
+    border-right: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .tab {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 14px 16px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.35);
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    white-space: nowrap;
+  }
+
+  .tab:hover { color: rgba(255,255,255,0.65); }
+  .tab.active { color: var(--ame-gold); border-bottom-color: var(--ame-gold); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 56px 40px 100px;
+  }
+
+  .sample-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--ame-gold-light);
+    border: 1px solid rgba(201,168,76,0.25);
+    padding: 6px 14px;
+    margin-bottom: 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: #6A5000;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .sample-badge::before {
+    content: '✦';
+    font-size: 8px;
+    color: var(--ame-gold);
+  }
+
+  /* ===== SERMON SERIES PANEL ===== */
+  .series-header {
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .series-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--ame-gold);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .series-header h1 {
+    font-family: 'Teko', sans-serif;
+    font-size: 48px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.05;
+    letter-spacing: 0.02em;
+    margin-bottom: 10px;
+  }
+
+  .series-header h1 em {
+    color: var(--ame-red);
+    font-style: normal;
+  }
+
+  .series-header p {
+    font-size: 16px;
+    color: var(--mid);
+    line-height: 1.7;
+    font-style: italic;
+    max-width: 500px;
+  }
+
+  /* Arc block */
+  .arc-block {
+    background: var(--ame-navy);
+    color: white;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.08s forwards;
+  }
+
+  .arc-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: var(--ame-gold);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .arc-block p {
+    font-size: 16px;
+    line-height: 1.75;
+    color: rgba(255,255,255,0.85);
+  }
+
+  /* Week beats */
+  .week-beats {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    overflow: hidden;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.14s forwards;
+  }
+
+  .beat-header {
+    background: var(--ame-red);
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .beat-header h2 {
+    font-family: 'Teko', sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: white;
+    letter-spacing: 0.05em;
+  }
+
+  .beat-header span {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.1em;
+  }
+
+  .beat-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 180px;
+    gap: 16px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--rule);
+    align-items: start;
+  }
+
+  .beat-row:last-child { border-bottom: none; }
+
+  .beat-week {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--ame-gold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  .beat-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .beat-desc {
+    font-size: 13px;
+    color: var(--mid);
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  .beat-scripture {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--ame-red);
+    letter-spacing: 0.05em;
+    margin-top: 3px;
+    text-align: right;
+  }
+
+  /* Theme notes */
+  .theme-notes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.2s forwards;
+  }
+
+  .theme-note {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 20px 22px;
+  }
+
+  .theme-note-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.18em;
+    color: var(--ame-gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .theme-note h3 {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .theme-note p {
+    font-size: 13px;
+    color: var(--mid);
+    line-height: 1.6;
+  }
+
+  /* ===== WORSHIP SONG PANEL ===== */
+  .worship-header {
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .worship-header h1 {
+    font-family: 'Teko', sans-serif;
+    font-size: 42px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: 0.03em;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .worship-header p {
+    font-size: 15px;
+    color: var(--mid);
+    font-style: italic;
+  }
+
+  .worship-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.08s forwards;
+  }
+
+  .worship-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    padding: 4px 12px;
+    text-transform: uppercase;
+    border: 1px solid var(--rule);
+  }
+
+  .worship-tag.congregational { background: var(--ame-red-light); color: var(--ame-red); border-color: rgba(139,26,26,0.2); }
+  .worship-tag.transferable { background: var(--ame-gold-light); color: #6A5000; border-color: rgba(201,168,76,0.3); }
+  .worship-tag.simple { background: var(--ame-navy-light); color: var(--ame-navy); border-color: rgba(26,42,74,0.2); }
+
+  .worship-lyrics {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--ame-red);
+    padding: 32px 36px;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.14s forwards;
+  }
+
+  .worship-section {
+    margin-bottom: 28px;
+  }
+
+  .worship-section:last-child { margin-bottom: 0; }
+
+  .worship-section-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: var(--ame-gold);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .worship-text {
+    font-size: 18px;
+    color: var(--ink);
+    line-height: 2;
+    white-space: pre-line;
+    font-weight: 300;
+  }
+
+  .worship-text.chorus {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--ame-red);
+  }
+
+  .worship-text.bridge {
+    font-style: italic;
+    color: var(--ame-navy);
+  }
+
+  .worship-note {
+    background: var(--ame-gold-light);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-left: 3px solid var(--ame-gold);
+    padding: 16px 20px;
+    font-size: 13px;
+    color: #4A3800;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.2s forwards;
+  }
+
+  .worship-note strong {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    color: var(--ame-gold);
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  /* ===== BULLETIN PANEL ===== */
+  .bulletin-outer {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    max-width: 640px;
+    margin: 0 auto;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .bulletin-top {
+    background: var(--ame-navy);
+    padding: 8px 0;
+    text-align: center;
+  }
+
+  .bulletin-top-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.3em;
+    color: var(--ame-gold);
+    text-transform: uppercase;
+  }
+
+  .bulletin-header {
+    padding: 28px 32px 20px;
+    text-align: center;
+    border-bottom: 2px solid var(--ame-red);
+  }
+
+  .bulletin-church {
+    font-family: 'Teko', sans-serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--ame-navy);
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+
+  .bulletin-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--mid);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .bulletin-series {
+    font-size: 13px;
+    color: var(--ame-red);
+    font-style: italic;
+    margin-bottom: 4px;
+  }
+
+  .bulletin-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+  }
+
+  .bulletin-body {
+    padding: 24px 32px;
+  }
+
+  .bulletin-section {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .bulletin-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .bulletin-section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: var(--ame-red);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .bulletin-section h3 {
+    font-family: 'Teko', sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: 0.03em;
+    margin-bottom: 6px;
+  }
+
+  .bulletin-section p {
+    font-size: 13px;
+    color: #3A3530;
+    line-height: 1.75;
+  }
+
+  .order-list {
+    list-style: none;
+    margin-top: 8px;
+  }
+
+  .order-item {
+    display: flex;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 13px;
+    color: var(--ink);
+    align-items: baseline;
+  }
+
+  .order-item:last-child { border-bottom: none; }
+
+  .order-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--ame-gold);
+    letter-spacing: 0.08em;
+    flex-shrink: 0;
+    width: 56px;
+  }
+
+  .bulletin-footer {
+    background: var(--ame-navy);
+    padding: 14px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .bulletin-footer-left {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.08em;
+    line-height: 1.8;
+  }
+
+  .bulletin-footer-rs {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    color: var(--ame-gold);
+    letter-spacing: 0.1em;
+    opacity: 0.6;
+  }
+
+  /* ===== YOUTH PANEL ===== */
+  .youth-header {
+    margin-bottom: 36px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .youth-header h1 {
+    font-family: 'Teko', sans-serif;
+    font-size: 38px;
+    font-weight: 500;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+    margin-bottom: 6px;
+  }
+
+  .youth-header p {
+    font-size: 15px;
+    color: var(--mid);
+    font-style: italic;
+  }
+
+  .lesson-arc {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    overflow: hidden;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.1s forwards;
+  }
+
+  .lesson-arc-header {
+    background: var(--ame-red);
+    padding: 14px 24px;
+  }
+
+  .lesson-arc-header h2 {
+    font-family: 'Teko', sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    color: white;
+    letter-spacing: 0.03em;
+  }
+
+  .lesson-arc-header span {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.08em;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .lesson-row {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 16px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--rule);
+    align-items: start;
+  }
+
+  .lesson-row:last-child { border-bottom: none; }
+
+  .lesson-num {
+    width: 24px;
+    height: 24px;
+    background: var(--ame-gold-light);
+    border: 1px solid rgba(201,168,76,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: #6A5000;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .lesson-content h3 {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .lesson-content .lesson-scripture {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--ame-red);
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  .lesson-content p {
+    font-size: 13px;
+    color: var(--mid);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  .discussion-block {
+    background: var(--ame-navy-light);
+    border: 1px solid rgba(26,42,74,0.15);
+    padding: 20px 24px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.18s forwards;
+  }
+
+  .discussion-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.18em;
+    color: var(--ame-navy);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .discussion-q {
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.7;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    gap: 10px;
+  }
+
+  .discussion-q:last-child { border-bottom: none; }
+
+  .discussion-q::before {
+    content: 'Q';
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--ame-navy);
+    font-weight: 400;
+    flex-shrink: 0;
+    margin-top: 3px;
+    opacity: 0.5;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .page { padding: 32px 16px 80px; }
+    .tab-bar { padding: 0 12px; overflow-x: auto; }
+    .beat-row { grid-template-columns: 60px 1fr; }
+    .beat-scripture { display: none; }
+    .theme-notes { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="tab-bar">
+  <div class="tab-brand">RS / Church Mock</div>
+  <button class="tab active" onclick="showPanel('series', this)">Sermon Series</button>
+  <button class="tab" onclick="showPanel('worship', this)">Worship Song</button>
+  <button class="tab" onclick="showPanel('bulletin', this)">Bulletin</button>
+  <button class="tab" onclick="showPanel('youth', this)">Youth Lesson</button>
+</div>
+
+<!-- SERMON SERIES -->
+<div class="panel active" id="panel-series">
+<div class="page">
+  <div class="sample-badge">Sample Deliverable — Church Learning Environment</div>
+
+  <div class="series-header">
+    <div class="series-eyebrow">6-Week Sermon Series Guide</div>
+    <h1>Rooted &<br><em>Unshakeable</em></h1>
+    <p>A six-week study on building faith that holds — through doubt, through trial, through seasons of uncertainty. Designed for AME and broadly Protestant congregations.</p>
+  </div>
+
+  <div class="arc-block">
+    <div class="arc-label">Series Arc — Thematic Framework</div>
+    <p>This series moves from foundation to fruit — beginning with the question of what we're actually standing on, moving through the tests that reveal it, and arriving at the kind of rootedness that produces peace and generativity even in difficult seasons. Each week builds on the last. The final week is a commissioning, not a conclusion.</p>
+  </div>
+
+  <div class="week-beats">
+    <div class="beat-header">
+      <h2>Six-Week Arc</h2>
+      <span>RS-CH-SS-001</span>
+    </div>
+
+    <div class="beat-row">
+      <div class="beat-week">Week 01</div>
+      <div>
+        <div class="beat-title">What Are You Standing On?</div>
+        <div class="beat-desc">Establishing the question of foundation — what we build our identity, security, and hope on, and what happens when those things are tested.</div>
+      </div>
+      <div class="beat-scripture">Matthew 7:24–27</div>
+    </div>
+
+    <div class="beat-row">
+      <div class="beat-week">Week 02</div>
+      <div>
+        <div class="beat-title">The Test Reveals the Root</div>
+        <div class="beat-desc">Pressure doesn't create weakness — it exposes what was already there. What our responses to difficulty tell us about where we're actually rooted.</div>
+      </div>
+      <div class="beat-scripture">James 1:2–4</div>
+    </div>
+
+    <div class="beat-row">
+      <div class="beat-week">Week 03</div>
+      <div>
+        <div class="beat-title">When the Ground Shifts</div>
+        <div class="beat-desc">For when what we relied on — relationships, employment, health — changes beneath us. What faithfulness looks like in transition.</div>
+      </div>
+      <div class="beat-scripture">Psalm 46:1–3</div>
+    </div>
+
+    <div class="beat-row">
+      <div class="beat-week">Week 04</div>
+      <div>
+        <div class="beat-title">Doubt Doesn't Disqualify You</div>
+        <div class="beat-desc">An honest look at doubt as a part of faith rather than its opposite. The stories of those in Scripture who questioned and were not abandoned.</div>
+      </div>
+      <div class="beat-scripture">Mark 9:24</div>
+    </div>
+
+    <div class="beat-row">
+      <div class="beat-week">Week 05</div>
+      <div>
+        <div class="beat-title">Rooted People Bear Fruit</div>
+        <div class="beat-desc">What stability produces — not perfection, but generativity. How communities and individuals who are rooted become sources of life for others.</div>
+      </div>
+      <div class="beat-scripture">Psalm 1:1–3</div>
+    </div>
+
+    <div class="beat-row">
+      <div class="beat-week">Week 06</div>
+      <div>
+        <div class="beat-title">Go and Stand Somewhere</div>
+        <div class="beat-desc">A commissioning sermon — not a conclusion. What it looks like to take rootedness into the neighborhood, the workplace, the family.</div>
+      </div>
+      <div class="beat-scripture">Jeremiah 29:7</div>
+    </div>
+  </div>
+
+  <div class="theme-notes">
+    <div class="theme-note">
+      <div class="theme-note-label">Tone & Delivery</div>
+      <h3>Pastoral, honest, grounded</h3>
+      <p>This series is designed for congregations going through real difficulty — not abstract theology. Language should stay close to lived experience. Illustrations drawn from neighborhood, family, and work life land best.</p>
+    </div>
+    <div class="theme-note">
+      <div class="theme-note-label">Cross-Ministry Use</div>
+      <h3>Sunday school, Bible study, youth</h3>
+      <p>Each week's theme is transferable across age groups. The Sunday school and youth lesson guides for this series are available as companion deliverables — same arc, age-appropriate framing.</p>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- WORSHIP SONG -->
+<div class="panel" id="panel-worship">
+<div class="page">
+  <div class="sample-badge">Sample Deliverable — Original Congregational Worship Song</div>
+
+  <div class="worship-header">
+    <h1>You Are Here</h1>
+    <p>An original congregational worship song — simple, singable, denominationally transferable</p>
+  </div>
+
+  <div class="worship-meta">
+    <span class="worship-tag congregational">Congregational</span>
+    <span class="worship-tag transferable">AME / Baptist / Nondenominational</span>
+    <span class="worship-tag simple">First-pass singable</span>
+  </div>
+
+  <div class="worship-lyrics">
+
+    <div class="worship-section">
+      <div class="worship-section-tag">Verse 1</div>
+      <div class="worship-text">When the morning feels too heavy to carry
+And the night stretched longer than I planned
+I come back to what I know to be steady
+I come back to where you stand
+
+You don't move when everything is moving
+You don't leave when I have lost my way
+So I lift my eyes to where my help is coming
+And I say</div>
+    </div>
+
+    <div class="worship-section">
+      <div class="worship-section-tag">Chorus</div>
+      <div class="worship-text chorus">You are here
+In the middle of it all
+You are here
+When I rise and when I fall
+Not a promise far away
+But a presence here today
+You are here
+You are here</div>
+    </div>
+
+    <div class="worship-section">
+      <div class="worship-section-tag">Verse 2</div>
+      <div class="worship-text">In this room we carry different burdens
+Different names for the weight we bring
+But we're standing on the same sure foundation
+So together let us sing</div>
+    </div>
+
+    <div class="worship-section">
+      <div class="worship-section-tag">Bridge</div>
+      <div class="worship-text bridge">Emmanuel, God with us
+Emmanuel, God with us
+We are not alone
+We are not alone</div>
+    </div>
+
+    <div class="worship-section">
+      <div class="worship-section-tag">Outro</div>
+      <div class="worship-text">You are here
+(You are here)
+You are here</div>
+    </div>
+
+  </div>
+
+  <div class="worship-note">
+    <strong>Ministry Use Note</strong>
+    This song is written to be taught from the front of a room without sheet music. The chorus is short enough to learn in one pass, theologically grounded without being denominationally specific, and melodically simple enough that a worship leader with a piano or acoustic guitar can introduce it cold. Original music production — full recorded version with piano, light percussion, and warm vocal — available through Radiant Systems.
+  </div>
+
+</div>
+</div>
+
+<!-- BULLETIN -->
+<div class="panel" id="panel-bulletin">
+<div class="page">
+  <div class="sample-badge">Sample Deliverable — Weekly Bulletin Template</div>
+
+  <div class="bulletin-outer">
+    <div class="bulletin-top">
+      <div class="bulletin-top-text">African Methodist Episcopal Church — West Philadelphia</div>
+    </div>
+
+    <div class="bulletin-header">
+      <div class="bulletin-church">Mount Zion AME Church</div>
+      <div class="bulletin-sub">Established 1892 — West Philadelphia, Pennsylvania</div>
+      <div class="bulletin-series">Series: Rooted & Unshakeable — Week 3 of 6</div>
+      <div class="bulletin-date">Sunday, April 6, 2026 — 11:00 AM Morning Worship</div>
+    </div>
+
+    <div class="bulletin-body">
+
+      <div class="bulletin-section">
+        <div class="bulletin-section-label">Order of Service</div>
+        <h3>Morning Worship</h3>
+        <ul class="order-list">
+          <li class="order-item"><span class="order-time">11:00</span>Processional & Call to Worship</li>
+          <li class="order-item"><span class="order-time">11:10</span>Congregational Song — "You Are Here"</li>
+          <li class="order-item"><span class="order-time">11:20</span>Scripture Reading — Psalm 46:1–3</li>
+          <li class="order-item"><span class="order-time">11:25</span>Prayer of Invocation</li>
+          <li class="order-item"><span class="order-time">11:30</span>Choir Selection</li>
+          <li class="order-item"><span class="order-time">11:45</span>Message — "When the Ground Shifts"</li>
+          <li class="order-item"><span class="order-time">12:15</span>Altar Call & Benediction</li>
+        </ul>
+      </div>
+
+      <div class="bulletin-section">
+        <div class="bulletin-section-label">This Week's Message</div>
+        <h3>When the Ground Shifts</h3>
+        <p>We've all experienced seasons when what we relied on changed beneath us — a relationship, a job, our health, our plans. Today we look honestly at what faithfulness looks like in transition, and what it means to be rooted when the ground itself is moving.</p>
+      </div>
+
+      <div class="bulletin-section">
+        <div class="bulletin-section-label">Church Life</div>
+        <h3>Announcements</h3>
+        <p>Youth Ministry meets Wednesday at 6:30 PM — all are welcome. The Rooted & Unshakeable study guide is available at the welcome table for personal and small group use. Community dinner next Saturday — volunteers needed, see Deacon Williams.</p>
+      </div>
+
+    </div>
+
+    <div class="bulletin-footer">
+      <div class="bulletin-footer-left">
+        MOUNT ZION AME<br>
+        WEST PHILADELPHIA, PA
+      </div>
+      <div class="bulletin-footer-rs">PRODUCED BY RADIANT SYSTEMS / CL7</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- YOUTH LESSON -->
+<div class="panel" id="panel-youth">
+<div class="page">
+  <div class="sample-badge">Sample Deliverable — Youth Ministry Lesson Arc</div>
+
+  <div class="youth-header">
+    <h1>Youth Study Guide —<br>Rooted & Unshakeable</h1>
+    <p>Companion curriculum for the Sunday series — adapted for ages 13–18, small group format</p>
+  </div>
+
+  <div class="lesson-arc">
+    <div class="lesson-arc-header">
+      <h2>Six-Session Youth Arc</h2>
+      <span>Companion to Sunday series — same theme, youth-appropriate framing</span>
+    </div>
+
+    <div class="lesson-row">
+      <div class="lesson-num">1</div>
+      <div class="lesson-content">
+        <h3>What Are You Actually Standing On?</h3>
+        <div class="lesson-scripture">Matthew 7:24–27</div>
+        <p>Opening with identity — what we build ourselves on when nobody's watching. Followers, grades, relationships, reputation. What holds and what doesn't.</p>
+      </div>
+    </div>
+
+    <div class="lesson-row">
+      <div class="lesson-num">2</div>
+      <div class="lesson-content">
+        <h3>Pressure Reveals Everything</h3>
+        <div class="lesson-scripture">James 1:2–4</div>
+        <p>An honest look at how we respond when things get hard. Not a guilt trip — a mirror. What do our reactions tell us about what we actually trust?</p>
+      </div>
+    </div>
+
+    <div class="lesson-row">
+      <div class="lesson-num">3</div>
+      <div class="lesson-content">
+        <h3>When Your Life Changes Without Your Permission</h3>
+        <div class="lesson-scripture">Psalm 46:1–3</div>
+        <p>For the young people navigating family changes, school transitions, loss. What does it mean to have a foundation when the surface keeps shifting?</p>
+      </div>
+    </div>
+
+    <div class="lesson-row">
+      <div class="lesson-num">4</div>
+      <div class="lesson-content">
+        <h3>It's Okay to Have Questions</h3>
+        <div class="lesson-scripture">Mark 9:24</div>
+        <p>Doubt is not the opposite of faith — it's part of it. The stories of people in Scripture who questioned loudly and were still held.</p>
+      </div>
+    </div>
+
+    <div class="lesson-row">
+      <div class="lesson-num">5</div>
+      <div class="lesson-content">
+        <h3>Rooted People Give Life to Others</h3>
+        <div class="lesson-scripture">Psalm 1:1–3</div>
+        <p>What stability actually produces. Not perfection — generativity. How a rooted young person becomes a source of strength in their family and community.</p>
+      </div>
+    </div>
+
+    <div class="lesson-row">
+      <div class="lesson-num">6</div>
+      <div class="lesson-content">
+        <h3>Go Stand Somewhere</h3>
+        <div class="lesson-scripture">Jeremiah 29:7</div>
+        <p>Not a conclusion — a commissioning. Where are you being called to stand? Your school, your block, your family. What does it look like to go there rooted?</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="discussion-block">
+    <div class="discussion-label">Sample Discussion Questions — Session 3</div>
+    <div class="discussion-q">When something in your life changed without your permission, what was the first thing you reached for? Why?</div>
+    <div class="discussion-q">What's the difference between something being hard and something being wrong? How do you tell the difference?</div>
+    <div class="discussion-q">Who in your life seems rooted to you — like nothing really knocks them off? What do you think they're standing on?</div>
+    <div class="discussion-q">If you're honest, what do you think you've been building your sense of security on lately? What would shift if that changed?</div>
+  </div>
+
+</div>
+</div>
+
+<script>
+  function showPanel(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RS Daily Articulation Card</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0A0A09;
+    --surface: #141413;
+    --surface-2: #1C1C1A;
+    --border: rgba(255,255,255,0.07);
+    --border-mid: rgba(255,255,255,0.12);
+    --white: #F0EDE6;
+    --mid: #6E6A62;
+    --dim: #3A3830;
+    --gold: #C9A84C;
+    --gold-dim: rgba(201,168,76,0.12);
+    --gold-border: rgba(201,168,76,0.25);
+    --green: #4A8C6A;
+    --green-dim: rgba(74,140,106,0.1);
+    --red: #C44040;
+  }
+
+  body {
+    background: #1A1A18;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+    font-family: 'Barlow', sans-serif;
+    gap: 20px;
+  }
+
+  /* Controls */
+  .controls {
+    width: 100%;
+    max-width: 414px;
+    background: #0A0A09;
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 16px 20px;
+  }
+
+  .controls-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--mid);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .ctrl-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ctrl-field label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    color: var(--mid);
+    text-transform: uppercase;
+  }
+
+  .ctrl-field input, .ctrl-field textarea {
+    background: #141413;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-size: 12px;
+    padding: 6px 10px;
+    outline: none;
+    resize: none;
+  }
+
+  .ctrl-field input:focus, .ctrl-field textarea:focus {
+    border-color: var(--gold-border);
+  }
+
+  .ctrl-field.full { grid-column: 1 / -1; }
+
+  .update-btn {
+    width: 100%;
+    margin-top: 10px;
+    background: var(--gold);
+    color: #0A0A09;
+    border: none;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: opacity 0.2s;
+  }
+
+  .update-btn:hover { opacity: 0.85; }
+
+  /* ===== CARD ===== */
+  /* 9:16 ratio — 414 x 736 base */
+  .card-wrap {
+    width: 414px;
+    position: relative;
+  }
+
+  .card {
+    width: 414px;
+    min-height: 736px;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Background texture */
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 10% 0%, rgba(201,168,76,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 100%, rgba(74,140,106,0.04) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Grid lines background */
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .card > * { position: relative; z-index: 1; }
+
+  /* ── TOP BAR ── */
+  .top-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .brand-mark {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-icon {
+    width: 22px;
+    height: 22px;
+    background: var(--gold);
+    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 0.1em;
+    color: var(--white);
+  }
+
+  .card-type-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    text-transform: uppercase;
+    border: 1px solid var(--gold-border);
+    padding: 3px 10px;
+  }
+
+  /* ── DATE + STREAK ── */
+  .date-streak {
+    padding: 16px 20px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .date-block .date-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: var(--mid);
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+
+  .date-block .date-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.05em;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .streak-block {
+    text-align: right;
+  }
+
+  .streak-block .streak-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    color: var(--mid);
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+
+  .streak-block .streak-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.05em;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  /* ── VOLUME STATS ── */
+  .volume-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    margin: 0;
+  }
+
+  .vol-stat {
+    background: var(--surface);
+    padding: 14px 12px;
+    text-align: center;
+  }
+
+  .vol-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 3px;
+  }
+
+  .vol-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 8px;
+    letter-spacing: 0.12em;
+    color: var(--mid);
+    text-transform: uppercase;
+    line-height: 1.3;
+  }
+
+  /* ── OUTPUTS ── */
+  .outputs-block {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    flex: 1;
+  }
+
+  .block-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .block-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .output-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .output-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    color: #C8C4BA;
+    line-height: 1.4;
+    font-weight: 300;
+    padding: 6px 10px;
+    background: var(--surface);
+    border-left: 2px solid var(--green);
+  }
+
+  .output-item::before {
+    content: '›';
+    font-family: 'Barlow Condensed', sans-serif;
+    color: var(--green);
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: -1px;
+  }
+
+  /* ── HEAT ZONES ── */
+  .heat-block {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .heat-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 8px;
+    letter-spacing: 0.18em;
+    color: var(--mid);
+    text-transform: uppercase;
+    flex-shrink: 0;
+    margin-right: 4px;
+  }
+
+  .heat-tag {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+  }
+
+  .heat-tag.primary {
+    background: var(--gold-dim);
+    border: 1px solid var(--gold-border);
+    color: var(--gold);
+  }
+
+  .heat-tag.secondary {
+    background: var(--surface-2);
+    border: 1px solid var(--border-mid);
+    color: var(--mid);
+  }
+
+  /* ── STATUS ── */
+  .status-block {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+    box-shadow: 0 0 6px rgba(74,140,106,0.5);
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .status-text {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--green);
+    text-transform: uppercase;
+  }
+
+  .status-text span {
+    color: var(--mid);
+    margin-left: 8px;
+    font-size: 10px;
+  }
+
+  /* ── HE VALUE ── */
+  .value-block {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--gold-dim);
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid var(--gold-border);
+    border-bottom: 1px solid var(--gold-border);
+  }
+
+  .value-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+
+  .value-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    color: var(--gold);
+    letter-spacing: 0.03em;
+    line-height: 1;
+  }
+
+  .value-right {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px;
+    color: rgba(201,168,76,0.5);
+    letter-spacing: 0.08em;
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  /* ── DOCTRINE FOOTER ── */
+  .doctrine-footer {
+    padding: 16px 20px 20px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    text-align: center;
+    margin-top: auto;
+  }
+
+  .doctrine-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 0.12em;
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .doctrine-text span {
+    color: var(--gold);
+  }
+
+  .doc-id {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    color: var(--dim);
+    text-transform: uppercase;
+  }
+
+  /* Responsive */
+  @media (max-width: 440px) {
+    .card-wrap, .card { width: 100%; min-width: 320px; }
+    .controls { max-width: 100%; }
+    body { padding: 16px 8px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Edit Controls -->
+<div class="controls">
+  <div class="controls-label">Edit Card Data</div>
+  <div class="controls-grid">
+    <div class="ctrl-field">
+      <label>Date</label>
+      <input type="text" id="f-date" value="2026-04-01">
+    </div>
+    <div class="ctrl-field">
+      <label>Streak</label>
+      <input type="text" id="f-streak" value="Day 270+">
+    </div>
+    <div class="ctrl-field">
+      <label>Sessions</label>
+      <input type="text" id="f-sessions" value="3">
+    </div>
+    <div class="ctrl-field">
+      <label>Total Time</label>
+      <input type="text" id="f-time" value="4.5h">
+    </div>
+    <div class="ctrl-field">
+      <label>Outputs</label>
+      <input type="text" id="f-outputs" value="6">
+    </div>
+    <div class="ctrl-field">
+      <label>HE Value</label>
+      <input type="text" id="f-value" value="$4,000–$8,000">
+    </div>
+    <div class="ctrl-field full">
+      <label>Output List (one per line)</label>
+      <textarea id="f-outputlist" rows="5">Radiant Systems IO: landing structure draft
+Ritual React: editor integration refinement
+Character: Reef visual + profile pass
+Post: Star Principle clip published
+Client briefs: Church + Daycare (RS-CL-001/002)
+Master service menu + Keystone STARS brief</textarea>
+    </div>
+    <div class="ctrl-field">
+      <label>Heat Zone Primary</label>
+      <input type="text" id="f-heat1" value="System Architecture">
+    </div>
+    <div class="ctrl-field">
+      <label>Heat Zone Secondary</label>
+      <input type="text" id="f-heat2" value="Narrative Integration">
+    </div>
+    <div class="ctrl-field full">
+      <label>Status</label>
+      <input type="text" id="f-status" value="Active / Forward Moving">
+    </div>
+  </div>
+  <button class="update-btn" onclick="updateCard()">Update Card</button>
+</div>
+
+<!-- Card -->
+<div class="card-wrap">
+<div class="card" id="the-card">
+
+  <div class="top-bar">
+    <div class="brand-mark">
+      <div class="brand-icon"></div>
+      <div class="brand-name">Radiant Systems</div>
+    </div>
+    <div class="card-type-tag">Articulation Card</div>
+  </div>
+
+  <div class="date-streak">
+    <div class="date-block">
+      <div class="date-label">Date</div>
+      <div class="date-value" id="c-date">2026-04-01</div>
+    </div>
+    <div class="streak-block">
+      <div class="streak-label">Streak</div>
+      <div class="streak-value" id="c-streak">Day 270+</div>
+    </div>
+  </div>
+
+  <div class="volume-row">
+    <div class="vol-stat">
+      <div class="vol-num" id="c-sessions">3</div>
+      <div class="vol-label">Sessions</div>
+    </div>
+    <div class="vol-stat">
+      <div class="vol-num" id="c-time">4.5h</div>
+      <div class="vol-label">Total Time</div>
+    </div>
+    <div class="vol-stat">
+      <div class="vol-num" id="c-outputs">6</div>
+      <div class="vol-label">Outputs</div>
+    </div>
+  </div>
+
+  <div class="outputs-block">
+    <div class="block-label">Visible Artifacts</div>
+    <ul class="output-list" id="c-outputlist">
+      <li class="output-item">Radiant Systems IO: landing structure draft</li>
+      <li class="output-item">Ritual React: editor integration refinement</li>
+      <li class="output-item">Character: Reef visual + profile pass</li>
+      <li class="output-item">Post: Star Principle clip published</li>
+      <li class="output-item">Client briefs: Church + Daycare (RS-CL-001/002)</li>
+      <li class="output-item">Master service menu + Keystone STARS brief</li>
+    </ul>
+  </div>
+
+  <div class="heat-block">
+    <div class="heat-label">Heat Zones</div>
+    <div class="heat-tag primary" id="c-heat1">System Architecture</div>
+    <div class="heat-tag secondary" id="c-heat2">Narrative Integration</div>
+  </div>
+
+  <div class="status-block">
+    <div class="status-dot"></div>
+    <div class="status-text" id="c-status">Active / Forward Moving</div>
+  </div>
+
+  <div class="value-block">
+    <div>
+      <div class="value-label">Human-Equivalent Value</div>
+      <div class="value-num" id="c-value">$4,000–$8,000</div>
+    </div>
+    <div class="value-right">
+      SESSION<br>
+      TOTAL
+    </div>
+  </div>
+
+  <div class="doctrine-footer">
+    <div class="doctrine-text">We're here. We stand. <span>Available.</span></div>
+    <div class="doc-id" id="c-docid">RS-AC-2026-04-01 · radiant-systems.io</div>
+  </div>
+
+</div>
+</div>
+
+<script>
+  function updateCard() {
+    document.getElementById('c-date').textContent = document.getElementById('f-date').value;
+    document.getElementById('c-streak').textContent = document.getElementById('f-streak').value;
+    document.getElementById('c-sessions').textContent = document.getElementById('f-sessions').value;
+    document.getElementById('c-time').textContent = document.getElementById('f-time').value;
+    document.getElementById('c-outputs').textContent = document.getElementById('f-outputs').value;
+    document.getElementById('c-value').textContent = document.getElementById('f-value').value;
+    document.getElementById('c-heat1').textContent = document.getElementById('f-heat1').value;
+    document.getElementById('c-heat2').textContent = document.getElementById('f-heat2').value;
+    document.getElementById('c-status').textContent = document.getElementById('f-status').value;
+
+    // Update doc ID with date
+    const d = document.getElementById('f-date').value;
+    document.getElementById('c-docid').textContent = `RS-AC-${d} · radiant-systems.io`;
+
+    // Update output list
+    const lines = document.getElementById('f-outputlist').value.split('\n').filter(l => l.trim());
+    const list = document.getElementById('c-outputlist');
+    list.innerHTML = lines.map(l => `<li class="output-item">${l}</li>`).join('');
+  }
+</script>
+
+</body>
+</html>

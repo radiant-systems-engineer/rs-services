@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keystone STARS — Program Brief</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F4EE;
+    --surface: #EFEBE3;
+    --ink: #1A1714;
+    --mid: #6B635A;
+    --dim: #A09890;
+    --rule: rgba(26,23,20,0.1);
+
+    --star1: #A8A8A8;
+    --star2: #4A85B8;
+    --star3: #4A7C59;
+    --star4: #C9A84C;
+
+    --compliance: #C43D3D;
+    --opportunity: #2A7A5F;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Libre Baskerville', Georgia, serif;
+    min-height: 100vh;
+  }
+
+  .page {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 80px 48px 120px;
+  }
+
+  /* Header */
+  .header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 24px;
+    margin-bottom: 56px;
+    padding-bottom: 28px;
+    border-bottom: 2px solid var(--ink);
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .header-left .doc-type {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--mid);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .header-left h1 {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+
+  .header-left h1 span {
+    display: block;
+    font-weight: 400;
+    font-style: italic;
+    font-size: 20px;
+    color: var(--mid);
+    margin-top: 6px;
+  }
+
+  .header-right {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+    text-align: right;
+    line-height: 2.2;
+    padding-top: 4px;
+  }
+
+  /* What it is */
+  .lead-block {
+    background: var(--ink);
+    color: #F2EEE6;
+    padding: 36px 40px;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.1s forwards;
+  }
+
+  .lead-block .lead-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .lead-block p {
+    font-size: 17px;
+    line-height: 1.75;
+    font-weight: 400;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards;
+  }
+
+  .section:nth-child(3) { animation-delay: 0.15s; }
+  .section:nth-child(4) { animation-delay: 0.22s; }
+  .section:nth-child(5) { animation-delay: 0.29s; }
+  .section:nth-child(6) { animation-delay: 0.36s; }
+  .section:nth-child(7) { animation-delay: 0.43s; }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    color: var(--mid);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .section h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+
+  .section p {
+    font-size: 15px;
+    line-height: 1.85;
+    color: #3A3530;
+  }
+
+  /* Star ladder */
+  .star-ladder {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px;
+    margin-top: 20px;
+  }
+
+  .star-row {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 0;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    overflow: hidden;
+  }
+
+  .star-level {
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border-right: 1px solid var(--rule);
+  }
+
+  .star-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .star-icons {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+
+  .star-row.s1 .star-level { background: rgba(168,168,168,0.12); }
+  .star-row.s2 .star-level { background: rgba(74,133,184,0.12); }
+  .star-row.s3 .star-level { background: rgba(74,124,89,0.12); }
+  .star-row.s4 .star-level { background: rgba(201,168,76,0.14); }
+
+  .star-row.s1 .star-badge { color: var(--star1); }
+  .star-row.s2 .star-badge { color: var(--star2); }
+  .star-row.s3 .star-badge { color: var(--star3); }
+  .star-row.s4 .star-badge { color: var(--star4); }
+
+  .star-content {
+    padding: 18px 20px;
+  }
+
+  .star-content h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 5px;
+  }
+
+  .star-content p {
+    font-size: 13px;
+    color: var(--mid);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* Four pillars */
+  .pillars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-top: 20px;
+  }
+
+  .pillar {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 20px 22px;
+  }
+
+  .pillar-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 0.15em;
+    margin-bottom: 8px;
+  }
+
+  .pillar h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .pillar p {
+    font-size: 12px;
+    color: var(--mid);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  /* Stakes block */
+  .stakes-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-top: 20px;
+  }
+
+  .stake {
+    padding: 22px 24px;
+    border: 1px solid var(--rule);
+  }
+
+  .stake.risk {
+    background: rgba(196,61,61,0.06);
+    border-color: rgba(196,61,61,0.2);
+  }
+
+  .stake.opportunity {
+    background: rgba(42,122,95,0.06);
+    border-color: rgba(42,122,95,0.2);
+  }
+
+  .stake-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .stake.risk .stake-label { color: var(--compliance); }
+  .stake.opportunity .stake-label { color: var(--opportunity); }
+
+  .stake ul {
+    list-style: none;
+  }
+
+  .stake ul li {
+    font-size: 13px;
+    color: #3A3530;
+    line-height: 1.5;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .stake ul li:last-child { border-bottom: none; }
+
+  .stake ul li::before {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .stake.risk ul li::before { content: '−'; color: var(--compliance); }
+  .stake.opportunity ul li::before { content: '+'; color: var(--opportunity); }
+
+  /* RS angle */
+  .rs-block {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--star4);
+    padding: 28px 32px;
+    margin-top: 20px;
+  }
+
+  .rs-block .rs-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: var(--star4);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .rs-block p {
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.75;
+  }
+
+  .rs-block ul {
+    list-style: none;
+    margin-top: 16px;
+  }
+
+  .rs-block ul li {
+    font-size: 13px;
+    color: #3A3530;
+    line-height: 1.5;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    gap: 10px;
+  }
+
+  .rs-block ul li:last-child { border-bottom: none; }
+
+  .rs-block ul li::before {
+    content: '→';
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--star4);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 72px;
+    padding-top: 20px;
+    border-top: 2px solid var(--ink);
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 0.08em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .page { padding: 48px 24px 80px; }
+    .pillars, .stakes-grid { grid-template-columns: 1fr; }
+    .star-row { grid-template-columns: 80px 1fr; }
+    .header { grid-template-columns: 1fr; }
+    .header-right { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-left">
+      <div class="doc-type">Program Brief — Internal Reference</div>
+      <h1>Keystone STARS
+        <span>Pennsylvania's childcare quality rating system — what it is, how it works, and where we fit</span>
+      </h1>
+    </div>
+    <div class="header-right">
+      RS-KB-001<br>
+      DAYCARE LANE<br>
+      2026.04.01
+    </div>
+  </div>
+
+  <div class="lead-block">
+    <div class="lead-label">One Sentence</div>
+    <p>Keystone STARS is Pennsylvania's official system for rating childcare quality from 1 to 4 stars — and moving up a star level means more funding, more parent trust, and a stronger license. Most small providers are stuck because the documentation burden to advance is real and their admin capacity is not.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-label">What It Is</div>
+    <h2>Pennsylvania's Quality Rating and Improvement System</h2>
+    <p>Keystone STARS is a program of Pennsylvania's Office of Child Development and Early Learning (OCDEL) — a responsive system designed to improve, support, and recognize the continuous quality improvement efforts of early learning programs across the state. The name itself is an acronym: Standards, Training and Professional Development, Assistance, Resources, and Supports. Every licensed childcare center, group home, and family childcare provider in Pennsylvania participates. Your star level is public. Parents use it to choose where their children go.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-label">The Star Ladder</div>
+    <h2>Four levels. Each one harder to reach — and more valuable.</h2>
+
+    <div class="star-ladder">
+      <div class="star-row s1">
+        <div class="star-level">
+          <span class="star-badge">STAR 1</span>
+          <span class="star-icons">★</span>
+        </div>
+        <div class="star-content">
+          <h3>Entry Level — Certified & Compliant</h3>
+          <p>Program holds a current Certificate of Compliance from DHS and is in good standing. This is the baseline — every certified provider starts here. No additional quality indicators required beyond licensure.</p>
+        </div>
+      </div>
+
+      <div class="star-row s2">
+        <div class="star-level">
+          <span class="star-badge">STAR 2</span>
+          <span class="star-icons">★★</span>
+        </div>
+        <div class="star-content">
+          <h3>Quality Foundation — First Real Threshold</h3>
+          <p>Programs begin demonstrating quality across the four performance standard areas. Staff qualifications, environment assessments, family partnerships, and leadership practices must be documented and submitted. CQI Award eligibility begins here.</p>
+        </div>
+      </div>
+
+      <div class="star-row s3">
+        <div class="star-level">
+          <span class="star-badge">STAR 3</span>
+          <span class="star-icons">★★★</span>
+        </div>
+        <div class="star-content">
+          <h3>Higher Quality — Points-Based Flexibility</h3>
+          <p>STAR 3 introduces optional, points-based quality indicators — programs choose the activities that best demonstrate their quality practices. Higher reimbursement rates through Child Care Works. Traditionally considered a mark of higher quality by parents and funders.</p>
+        </div>
+      </div>
+
+      <div class="star-row s4">
+        <div class="star-level">
+          <span class="star-badge">STAR 4</span>
+          <span class="star-icons">★★★★</span>
+        </div>
+        <div class="star-content">
+          <h3>Highest Designation — Full Quality Recognition</h3>
+          <p>Maximum reimbursement rates. Strongest competitive position with families. Requires the most comprehensive documentation across all four performance areas. The gold standard for Pennsylvania early learning programs.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">Four Performance Areas</div>
+    <h2>What programs are actually rated on.</h2>
+    <div class="pillars">
+      <div class="pillar">
+        <div class="pillar-num">01</div>
+        <h3>Staff Qualifications & Professional Development</h3>
+        <p>Education levels, certifications, ongoing training hours, and credentials of all teaching staff.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">02</div>
+        <h3>Learning Environment</h3>
+        <p>Curriculum quality, classroom environment assessments, child observation practices, and age-appropriate activities.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">03</div>
+        <h3>Leadership & Management</h3>
+        <p>Business practices, program policies, staff management, and organizational documentation.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">04</div>
+        <h3>Family & Community Partnerships</h3>
+        <p>Parent communication systems, community engagement, family support practices, and outreach documentation.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">What's At Stake</div>
+    <h2>This is not optional. It has direct financial and operational consequences.</h2>
+    <div class="stakes-grid">
+      <div class="stake risk">
+        <div class="stake-label">Staying Low — The Cost</div>
+        <ul>
+          <li>Lower reimbursement rates through Child Care Works subsidy program</li>
+          <li>Less competitive with families choosing between providers</li>
+          <li>Ineligible for CQI Award funding at STAR 1</li>
+          <li>Limited access to grant programs tied to star level</li>
+          <li>Reduced capacity for growth and expansion</li>
+        </ul>
+      </div>
+      <div class="stake opportunity">
+        <div class="stake-label">Moving Up — The Gain</div>
+        <ul>
+          <li>Higher reimbursement rates from Child Care Works at STAR 2, 3, 4</li>
+          <li>CQI Award eligibility — flexible funding for program improvements, staff retention, and facility upgrades</li>
+          <li>Access to additional grant programs tied to star designation</li>
+          <li>Stronger parent trust signal — star level is publicly visible</li>
+          <li>One-on-one Quality Coach support through ELRC</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">The Real Barrier</div>
+    <h2>Why providers get stuck.</h2>
+    <p>The quality is often already there. The care is good. The staff are committed. The environment is warm. What's missing is the documentation layer — the organized, formatted, submission-ready evidence that proves the quality to the rating system. Small providers don't have dedicated admin staff. Directors are in the room with children. Teachers are teaching. Nobody has time to build compliance binders, write curriculum philosophy statements, format staff qualification records, and draft family partnership documentation — all while running a program.</p>
+    <p style="margin-top: 14px;">That gap is the opportunity. The quality exists. The documentation doesn't.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-label">The RS Angle</div>
+    <h2>Where Radiant Systems fits.</h2>
+    <div class="rs-block">
+      <div class="rs-label">Our Service Position</div>
+      <p>We produce the documentation layer. Same pipeline used for everything else — sessions, output, articulable work. Applied directly to the four performance areas Keystone STARS measures.</p>
+      <ul>
+        <li>Star level advancement documentation — organized, formatted, submission-ready</li>
+        <li>Compliance checklist systems tied to specific STAR level requirements</li>
+        <li>Curriculum philosophy and learning environment narrative documents</li>
+        <li>Family partnership communication templates that double as rating evidence</li>
+        <li>Staff qualification records support and professional development documentation</li>
+        <li>Self-assessment preparation materials for CQI plan development</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>© 2026 RADIANT SYSTEMS / CLEARLINE7</span>
+    <span>RS-KB-001 — KEYSTONE STARS BRIEF — INTERNAL</span>
+  </div>
+
+</div>
+</body>
+</html>

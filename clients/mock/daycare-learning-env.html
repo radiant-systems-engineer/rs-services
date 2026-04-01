@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little Learners — Sample Learning Environment Package</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Architects+Daughter&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sun: #F4A829;
+    --sun-light: #FDE9B8;
+    --sky: #4A9CC4;
+    --sky-light: #D6EEF8;
+    --grass: #5BAD6F;
+    --grass-light: #D8F0DC;
+    --coral: #E86E50;
+    --coral-light: #FCDDD6;
+    --purple: #8B6BBE;
+    --purple-light: #E8E0F5;
+    --bg: #FDFAF5;
+    --ink: #2A2520;
+    --mid: #7A7068;
+    --rule: rgba(42,37,32,0.08);
+    --white: #FFFFFF;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Nunito', sans-serif;
+  }
+
+  /* Tab system */
+  .tab-bar {
+    background: var(--ink);
+    display: flex;
+    align-items: stretch;
+    padding: 0 32px;
+    gap: 2px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .tab-brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 14px 20px 14px 0;
+    margin-right: 12px;
+    border-right: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .tab {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 14px 16px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.35);
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    white-space: nowrap;
+  }
+
+  .tab:hover { color: rgba(255,255,255,0.65); }
+  .tab.active { color: var(--sun); border-bottom-color: var(--sun); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Shared page wrapper */
+  .page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 56px 40px 100px;
+  }
+
+  /* Sample badge */
+  .sample-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--sun-light);
+    border: 1px solid rgba(244,168,41,0.3);
+    padding: 6px 14px;
+    margin-bottom: 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: #8A5A00;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .sample-badge::before {
+    content: '◆';
+    font-size: 7px;
+    color: var(--sun);
+  }
+
+  /* ===== CURRICULUM PANEL ===== */
+  .curric-header {
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .curric-header h1 {
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .curric-header h1 span {
+    color: var(--sky);
+  }
+
+  .curric-header p {
+    font-size: 15px;
+    color: var(--mid);
+    line-height: 1.7;
+    font-weight: 300;
+    max-width: 520px;
+  }
+
+  /* Philosophy block */
+  .philosophy {
+    background: var(--sky-light);
+    border: 1px solid rgba(74,156,196,0.2);
+    border-left: 4px solid var(--sky);
+    padding: 28px 32px;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.08s forwards;
+  }
+
+  .phil-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    color: var(--sky);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .philosophy h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  .philosophy p {
+    font-size: 14px;
+    color: #2A4A5A;
+    line-height: 1.8;
+  }
+
+  /* Domain grid */
+  .domain-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.14s forwards;
+  }
+
+  .domain-card {
+    padding: 20px 22px;
+    border: 1px solid var(--rule);
+  }
+
+  .domain-card.physical { background: var(--grass-light); border-top: 3px solid var(--grass); }
+  .domain-card.cognitive { background: var(--sky-light); border-top: 3px solid var(--sky); }
+  .domain-card.social { background: var(--sun-light); border-top: 3px solid var(--sun); }
+  .domain-card.creative { background: var(--purple-light); border-top: 3px solid var(--purple); }
+
+  .domain-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .domain-card.physical .domain-label { color: var(--grass); }
+  .domain-card.cognitive .domain-label { color: var(--sky); }
+  .domain-card.social .domain-label { color: #8A6000; }
+  .domain-card.creative .domain-label { color: var(--purple); }
+
+  .domain-card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .domain-card p {
+    font-size: 12px;
+    color: var(--mid);
+    line-height: 1.6;
+  }
+
+  .domain-card ul {
+    list-style: none;
+    margin-top: 8px;
+  }
+
+  .domain-card ul li {
+    font-size: 12px;
+    color: var(--ink);
+    padding: 3px 0;
+    display: flex;
+    gap: 6px;
+    line-height: 1.4;
+  }
+
+  .domain-card ul li::before {
+    content: '→';
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--mid);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* Week theme */
+  .week-theme {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    padding: 24px 28px;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.2s forwards;
+  }
+
+  .week-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--coral);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .week-theme h2 {
+    font-family: 'Architects Daughter', cursive;
+    font-size: 24px;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+
+  .day-row {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 13px;
+    align-items: start;
+  }
+
+  .day-row:last-child { border-bottom: none; }
+
+  .day-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--mid);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .day-activity {
+    color: var(--ink);
+    line-height: 1.5;
+    font-weight: 400;
+  }
+
+  .day-activity .activity-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    padding: 2px 6px;
+    margin-left: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    vertical-align: middle;
+  }
+
+  .tag-move { background: var(--grass-light); color: var(--grass); }
+  .tag-learn { background: var(--sky-light); color: var(--sky); }
+  .tag-create { background: var(--purple-light); color: var(--purple); }
+  .tag-social { background: var(--sun-light); color: #8A6000; }
+
+  /* ===== SONG PANEL ===== */
+  .song-header {
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .song-header h1 {
+    font-family: 'Architects Daughter', cursive;
+    font-size: 36px;
+    color: var(--ink);
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+
+  .song-header p {
+    font-size: 14px;
+    color: var(--mid);
+    font-style: italic;
+  }
+
+  .song-meta-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.08s forwards;
+  }
+
+  .song-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    padding: 4px 12px;
+    text-transform: uppercase;
+    border: 1px solid var(--rule);
+  }
+
+  .song-tag.move { background: var(--grass-light); color: var(--grass); border-color: rgba(91,173,111,0.3); }
+  .song-tag.age { background: var(--sky-light); color: var(--sky); border-color: rgba(74,156,196,0.3); }
+  .song-tag.keystone { background: var(--sun-light); color: #8A6000; border-color: rgba(244,168,41,0.3); }
+
+  .lyrics-block {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    padding: 32px 36px;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.14s forwards;
+  }
+
+  .lyrics-section {
+    margin-bottom: 24px;
+  }
+
+  .lyrics-section:last-child { margin-bottom: 0; }
+
+  .section-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: var(--mid);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .lyrics-text {
+    font-family: 'Architects Daughter', cursive;
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 2;
+    white-space: pre-line;
+  }
+
+  .lyrics-text.chorus {
+    color: var(--sky);
+    font-size: 16px;
+  }
+
+  .lyrics-text.bridge {
+    color: var(--purple);
+  }
+
+  .lyrics-text.outro {
+    color: var(--grass);
+    font-size: 14px;
+  }
+
+  .song-note {
+    background: var(--grass-light);
+    border: 1px solid rgba(91,173,111,0.25);
+    padding: 16px 20px;
+    font-size: 13px;
+    color: #2A4A30;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.2s forwards;
+  }
+
+  .song-note strong {
+    font-weight: 700;
+    display: block;
+    margin-bottom: 4px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--grass);
+  }
+
+  /* ===== NEWSLETTER PANEL ===== */
+  .newsletter-outer {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    max-width: 640px;
+    margin: 0 auto;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .nl-header {
+    background: var(--sky);
+    padding: 28px 32px;
+    color: white;
+  }
+
+  .nl-program {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    margin-bottom: 8px;
+  }
+
+  .nl-title {
+    font-family: 'Architects Daughter', cursive;
+    font-size: 26px;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  .nl-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    opacity: 0.6;
+    letter-spacing: 0.1em;
+  }
+
+  .nl-body {
+    padding: 28px 32px;
+  }
+
+  .nl-section {
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .nl-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .nl-section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.18em;
+    color: var(--sky);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .nl-section h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .nl-section p {
+    font-size: 13px;
+    color: #3A3530;
+    line-height: 1.75;
+  }
+
+  .nl-highlight {
+    background: var(--sun-light);
+    border-left: 3px solid var(--sun);
+    padding: 12px 16px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: #4A3800;
+    line-height: 1.6;
+  }
+
+  .nl-footer {
+    background: var(--ink);
+    padding: 16px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .nl-footer-brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.1em;
+  }
+
+  .nl-footer-rs {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    color: var(--sun);
+    letter-spacing: 0.1em;
+    opacity: 0.7;
+  }
+
+  /* ===== KEYSTONE PANEL ===== */
+  .ks-header {
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .ks-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .ks-header p {
+    font-size: 14px;
+    color: var(--mid);
+    font-style: italic;
+  }
+
+  .ks-checklist {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    overflow: hidden;
+    opacity: 0;
+    animation: fadeUp 0.5s ease 0.1s forwards;
+  }
+
+  .ks-checklist-header {
+    background: var(--coral);
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .ks-checklist-header h2 {
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .ks-checklist-header span {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.1em;
+  }
+
+  .ks-group {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .ks-group:last-child { border-bottom: none; }
+
+  .ks-group-label {
+    background: var(--coral-light);
+    padding: 10px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--coral);
+    text-transform: uppercase;
+  }
+
+  .ks-item {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    gap: 12px;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--rule);
+    align-items: start;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  .ks-item:last-child { border-bottom: none; }
+
+  .ks-box {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--rule);
+    flex-shrink: 0;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ks-box.checked {
+    background: var(--grass);
+    border-color: var(--grass);
+  }
+
+  .ks-box.checked::after {
+    content: '✓';
+    font-size: 10px;
+    color: white;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .ks-box.partial {
+    background: var(--sun);
+    border-color: var(--sun);
+  }
+
+  .ks-box.partial::after {
+    content: '—';
+    font-size: 10px;
+    color: white;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .ks-status {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.08em;
+    padding: 2px 8px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    margin-top: 3px;
+  }
+
+  .ks-status.rs { background: var(--grass-light); color: var(--grass); }
+  .ks-status.program { background: var(--sky-light); color: var(--sky); }
+  .ks-status.both { background: var(--sun-light); color: #8A6000; }
+
+  .ks-footer-note {
+    padding: 16px 24px;
+    background: var(--grass-light);
+    font-size: 12px;
+    color: #2A4A30;
+    line-height: 1.6;
+    border-top: 1px solid rgba(91,173,111,0.2);
+  }
+
+  .ks-footer-note strong {
+    font-weight: 700;
+    color: var(--grass);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .page { padding: 32px 16px 80px; }
+    .tab-bar { padding: 0 12px; overflow-x: auto; }
+    .domain-grid { grid-template-columns: 1fr; }
+    .day-row { grid-template-columns: 70px 1fr; }
+    .ks-item { grid-template-columns: 24px 1fr; }
+    .ks-status { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="tab-bar">
+  <div class="tab-brand">RS / Daycare Mock</div>
+  <button class="tab active" onclick="showPanel('curric', this)">Curriculum</button>
+  <button class="tab" onclick="showPanel('song', this)">Learning Song</button>
+  <button class="tab" onclick="showPanel('newsletter', this)">Parent Newsletter</button>
+  <button class="tab" onclick="showPanel('keystone', this)">Keystone Checklist</button>
+</div>
+
+<!-- CURRICULUM -->
+<div class="panel active" id="panel-curric">
+<div class="page">
+  <div class="sample-badge">Sample Deliverable — Daycare Learning Environment</div>
+
+  <div class="curric-header">
+    <h1>Curriculum Philosophy<br><span>& Learning Framework</span></h1>
+    <p>A whole-child approach to early learning — building curious, confident, and capable children through intentional daily experiences across all developmental domains.</p>
+  </div>
+
+  <div class="philosophy">
+    <div class="phil-label">Philosophy Statement</div>
+    <h2>Children learn best when they feel safe, seen, and free to explore.</h2>
+    <p>Our program is built on the belief that every child arrives with natural curiosity and an innate drive to make sense of the world. Our role is not to fill children with knowledge but to create the conditions where discovery happens naturally — through movement, relationships, creative expression, and purposeful play. We meet each child where they are and walk with them toward where they can go.</p>
+  </div>
+
+  <div class="domain-grid">
+    <div class="domain-card physical">
+      <div class="domain-label">Physical Development</div>
+      <h3>Moving Bodies, Growing Minds</h3>
+      <p>Daily structured and unstructured movement woven into every part of the day.</p>
+      <ul>
+        <li>Gross motor activity every morning</li>
+        <li>Movement songs during transitions</li>
+        <li>Outdoor time twice daily when weather permits</li>
+        <li>Fine motor practice through art and sensory play</li>
+      </ul>
+    </div>
+    <div class="domain-card cognitive">
+      <div class="domain-label">Cognitive Development</div>
+      <h3>Wondering, Questioning, Discovering</h3>
+      <p>Inquiry-based learning that honors the natural questions children bring.</p>
+      <ul>
+        <li>Weekly learning themes with cross-domain activities</li>
+        <li>Math concepts embedded in daily routines</li>
+        <li>Science exploration through observation and experimentation</li>
+        <li>Pre-literacy practice through stories, songs, and conversation</li>
+      </ul>
+    </div>
+    <div class="domain-card social">
+      <div class="domain-label">Social-Emotional Development</div>
+      <h3>Belonging, Feeling, Connecting</h3>
+      <p>A classroom culture where every child is known and every feeling is valid.</p>
+      <ul>
+        <li>Morning meeting to build community daily</li>
+        <li>Emotion vocabulary woven into daily language</li>
+        <li>Conflict resolution practiced as a skill</li>
+        <li>Celebration of individual and group milestones</li>
+      </ul>
+    </div>
+    <div class="domain-card creative">
+      <div class="domain-label">Creative Expression</div>
+      <h3>Making, Imagining, Building</h3>
+      <p>Open-ended creative experiences that honor every child's unique voice.</p>
+      <ul>
+        <li>Process art — focus on making, not product</li>
+        <li>Music and movement as daily practice</li>
+        <li>Dramatic play and storytelling opportunities</li>
+        <li>Building and construction across materials</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="week-theme">
+    <div class="week-label">Sample Week Plan — Theme: Our Amazing Bodies</div>
+    <h2>Week of April 6 — Age Group: 3–4 Years</h2>
+
+    <div class="day-row">
+      <div class="day-name">Monday</div>
+      <div class="day-activity">Move With Me exercise song + body parts identification activity <span class="activity-tag tag-move">Move</span> <span class="activity-tag tag-learn">Learn</span></div>
+    </div>
+    <div class="day-row">
+      <div class="day-name">Tuesday</div>
+      <div class="day-activity">Tracing our hands and feet — measuring and comparing sizes <span class="activity-tag tag-learn">Learn</span></div>
+    </div>
+    <div class="day-row">
+      <div class="day-name">Wednesday</div>
+      <div class="day-activity">Feelings in our bodies — where do we feel happy, scared, excited? <span class="activity-tag tag-social">Social</span></div>
+    </div>
+    <div class="day-row">
+      <div class="day-name">Thursday</div>
+      <div class="day-activity">Body painting and self-portrait art — process art station <span class="activity-tag tag-create">Create</span></div>
+    </div>
+    <div class="day-row">
+      <div class="day-name">Friday</div>
+      <div class="day-activity">Obstacle course + group movement celebration — share with families <span class="activity-tag tag-move">Move</span> <span class="activity-tag tag-social">Social</span></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- SONG -->
+<div class="panel" id="panel-song">
+<div class="page">
+  <div class="sample-badge">Sample Deliverable — Original Learning Song</div>
+
+  <div class="song-header">
+    <h1>Move With Me</h1>
+    <p>An original movement song for toddlers and preschoolers — classroom-ready, Keystone STARS aligned</p>
+  </div>
+
+  <div class="song-meta-row">
+    <span class="song-tag move">Movement / Physical</span>
+    <span class="song-tag age">Ages 2–5</span>
+    <span class="song-tag keystone">Keystone STARS — Learning Environment</span>
+  </div>
+
+  <div class="lyrics-block">
+    <div class="lyrics-section">
+      <div class="section-tag">Intro</div>
+      <div class="lyrics-text">Move with me
+1-2-3
+(hey hey)
+Follow what I do
+I'll follow you too</div>
+    </div>
+
+    <div class="lyrics-section">
+      <div class="section-tag">Verse 1</div>
+      <div class="lyrics-text">Can you clap
+Clap clap
+Clap your hands with me?
+Clap clap clap
+As happy as can be
+
+Can you stomp
+Stomp stomp
+Stomp your feet on the ground?
+Stomp stomp stomp
+Big steps, big sound</div>
+    </div>
+
+    <div class="lyrics-section">
+      <div class="section-tag">Chorus</div>
+      <div class="lyrics-text chorus">Jump jump jump
+Everybody jump up high
+Spin spin spin
+Turn around and touch the sky
+Clap clap clap
+Stomp your feet and touch your toes
+We all move together
+From our heads down to our toes</div>
+    </div>
+
+    <div class="lyrics-section">
+      <div class="section-tag">Verse 2</div>
+      <div class="lyrics-text">Can you touch your toes
+Touch touch touch?
+Bend down low
+Do you feel it much?
+
+Can you stretch up tall
+Stretch stretch stretch?
+Reach so high
+Like you're hugging the sky</div>
+    </div>
+
+    <div class="lyrics-section">
+      <div class="section-tag">Bridge</div>
+      <div class="lyrics-text bridge">Spin one time (woah, slow!)
+Spin two times, here we go
+Clap three times — 1-2-3
+Now take a breath
+In and out with me</div>
+    </div>
+
+    <div class="lyrics-section">
+      <div class="section-tag">Outro</div>
+      <div class="lyrics-text outro">Now we rest
+Hands on your knees
+Take a breath
+Soft like a breeze
+Close your eyes
+Feel your heartbeat
+Now we rest
+Take a breath
+Now we rest
+Find your seat</div>
+    </div>
+  </div>
+
+  <div class="song-note">
+    <strong>Classroom Use Note</strong>
+    This song is structured to serve a full energy arc — medium energy entry, peak at the chorus, deliberate cooldown through the bridge, and a seated rest position at the outro. Teachers press play at transition time. No instruction needed. The song does the work. Original music production available through Radiant Systems.
+  </div>
+
+</div>
+</div>
+
+<!-- NEWSLETTER -->
+<div class="panel" id="panel-newsletter">
+<div class="page">
+  <div class="sample-badge">Sample Deliverable — Parent Newsletter Template</div>
+
+  <div class="newsletter-outer">
+    <div class="nl-header">
+      <div class="nl-program">Little Learners Child Development Center</div>
+      <div class="nl-title">What We're Learning This Week 🌱</div>
+      <div class="nl-date">Week of April 6, 2026 — Theme: Our Amazing Bodies</div>
+    </div>
+
+    <div class="nl-body">
+      <div class="nl-section">
+        <div class="nl-section-label">A Note From Our Director</div>
+        <h3>This week we're exploring something incredible — our own bodies!</h3>
+        <p>Children are natural scientists when it comes to understanding themselves. This week we're channeling that curiosity into activities that build body awareness, physical confidence, and the kind of self-knowledge that supports emotional development. You'll see your child coming home with big feelings, big movements, and maybe a few new dance moves. That's exactly what we're going for.</p>
+      </div>
+
+      <div class="nl-section">
+        <div class="nl-section-label">This Week's Learning Activities</div>
+        <h3>Five days, five experiences</h3>
+        <p>Monday we kick off with our new movement song — ask your child to teach it to you! Tuesday we measure hands and feet and talk about how we're all different sizes. Wednesday we explore where feelings live in our bodies. Thursday is process art day — self-portraits using whatever materials feel right. Friday we celebrate with a family-open obstacle course at pickup time.</p>
+        <div class="nl-highlight">
+          🎵 <strong>New this week:</strong> We have an original movement song called "Move With Me" — your child will know every word by Wednesday. Ask them to show you the moves at home!
+        </div>
+      </div>
+
+      <div class="nl-section">
+        <div class="nl-section-label">How To Support At Home</div>
+        <h3>Three things you can do this week</h3>
+        <p>Ask your child "where do you feel happy in your body?" and see what they say. Do the Move With Me song together — they'll lead, you follow. And on Friday, come a few minutes early to see the obstacle course before we pack it up.</p>
+      </div>
+
+      <div class="nl-section">
+        <div class="nl-section-label">Coming Up</div>
+        <h3>Next week — The World Outside Our Window</h3>
+        <p>We're moving from our bodies to our neighborhood. What do we see, hear, and feel when we step outside? Spring is the perfect time to explore.</p>
+      </div>
+    </div>
+
+    <div class="nl-footer">
+      <div class="nl-footer-brand">LITTLE LEARNERS CDC — WEST PHILADELPHIA</div>
+      <div class="nl-footer-rs">PRODUCED BY RADIANT SYSTEMS / CL7</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- KEYSTONE CHECKLIST -->
+<div class="panel" id="panel-keystone">
+<div class="page">
+  <div class="sample-badge">Sample Deliverable — Keystone STARS Self-Assessment</div>
+
+  <div class="ks-header">
+    <h1>Learning Environment Checklist</h1>
+    <p>Keystone STARS Performance Standards — Learning Environment Domain — STAR 2 Advancement</p>
+  </div>
+
+  <div class="ks-checklist">
+    <div class="ks-checklist-header">
+      <h2>Learning Environment — STAR 2 Requirements</h2>
+      <span>RS-KS-LE-001</span>
+    </div>
+
+    <div class="ks-group">
+      <div class="ks-group-label">Curriculum & Planning</div>
+      <div class="ks-item">
+        <div class="ks-box checked"></div>
+        <div>Written curriculum philosophy statement that reflects the program's approach to early learning</div>
+        <div class="ks-status rs">RS Produces</div>
+      </div>
+      <div class="ks-item">
+        <div class="ks-box checked"></div>
+        <div>Weekly lesson plans that address all developmental domains — physical, cognitive, social-emotional, creative</div>
+        <div class="ks-status rs">RS Produces</div>
+      </div>
+      <div class="ks-item">
+        <div class="ks-box partial"></div>
+        <div>Written goals for individual children based on observation and assessment</div>
+        <div class="ks-status both">RS + Program</div>
+      </div>
+      <div class="ks-item">
+        <div class="ks-box"></div>
+        <div>Documentation showing how curriculum is adapted for children with differing needs</div>
+        <div class="ks-status program">Program Leads</div>
+      </div>
+    </div>
+
+    <div class="ks-group">
+      <div class="ks-group-label">Learning Materials & Environment</div>
+      <div class="ks-item">
+        <div class="ks-box checked"></div>
+        <div>Written description of classroom learning areas and how they support developmental goals</div>
+        <div class="ks-status rs">RS Produces</div>
+      </div>
+      <div class="ks-item">
+        <div class="ks-box partial"></div>
+        <div>Evidence of age-appropriate materials organized and accessible to children</div>
+        <div class="ks-status both">RS + Program</div>
+      </div>
+      <div class="ks-item">
+        <div class="ks-box"></div>
+        <div>Documentation of daily schedule that balances active and quiet activities</div>
+        <div class="ks-status rs">RS Produces</div>
+      </div>
+    </div>
+
+    <div class="ks-group">
+      <div class="ks-group-label">Family Partnership & Communication</div>
+      <div class="ks-item">
+        <div class="ks-box checked"></div>
+        <div>Regular written communication to families about curriculum and learning activities</div>
+        <div class="ks-status rs">RS Produces</div>
+      </div>
+      <div class="ks-item">
+        <div class="ks-box checked"></div>
+        <div>Parent newsletter or update system that connects home and program learning</div>
+        <div class="ks-status rs">RS Produces</div>
+      </div>
+      <div class="ks-item">
+        <div class="ks-box partial"></div>
+        <div>Evidence of family input incorporated into program planning</div>
+        <div class="ks-status both">RS + Program</div>
+      </div>
+    </div>
+
+    <div class="ks-footer-note">
+      <strong>How RS supports this checklist:</strong> Items marked "RS Produces" are documents Radiant Systems generates directly — curriculum philosophy, lesson plans, classroom descriptions, newsletter templates, and family communication systems. Items marked "RS + Program" are collaborative — we build the framework, your team provides the program-specific content. Items marked "Program Leads" require your direct input and observation data.
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+  function showPanel(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
